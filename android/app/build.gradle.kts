@@ -1,4 +1,5 @@
 plugins {
+    id("com.chaquo.python")
     alias(libs.plugins.android)
     alias(libs.plugins.kotlin)
     alias(libs.plugins.compose)
@@ -9,12 +10,14 @@ plugins {
 android {
     namespace = "pt.pocketalpha"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
     defaultConfig {
         applicationId = "pt.pocketalpha.android"
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1-preview"
+        versionCode = 3
+        versionName = "0.2-paper"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -121,3 +124,19 @@ tasks.register("resolveLinuxBuildTool") {
 // an included Hilt compiler is replacing them during a combined debug/release build.
 tasks.matching { it.name.startsWith("lintAnalyze") || it.name.startsWith("lintVitalAnalyze") }
     .configureEach { mustRunAfter(tasks.matching { it.name.startsWith("hiltJavaCompile") }) }
+
+val sharedPython = layout.buildDirectory.dir("generated/shared-python")
+val copySharedIntelligence by tasks.registering(Copy::class) {
+    from(rootProject.file("../src/pocket_alpha/portable")) { include("*.py"); into("pocket_alpha/portable") }
+    into(sharedPython)
+    doLast { sharedPython.get().file("pocket_alpha/__init__.py").asFile.writeText("") }
+}
+chaquopy {
+    defaultConfig { version = "3.12" }
+    sourceSets.getByName("main").srcDir(sharedPython)
+}
+tasks.matching { it.name.startsWith("generate") && it.name.endsWith("PythonAssets") }
+    .configureEach { dependsOn(copySharedIntelligence) }
+
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("PythonSources") }
+    .configureEach { dependsOn(copySharedIntelligence) }

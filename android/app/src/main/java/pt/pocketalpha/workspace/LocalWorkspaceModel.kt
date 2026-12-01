@@ -17,7 +17,7 @@ import pt.pocketalpha.local.*
 import pt.pocketalpha.core.Candle
 
 @HiltViewModel class LocalWorkspaceModel @Inject constructor(private val ledger: LocalPaperLedger,
-    private val provider: PublicMarkets) : ViewModel() {
+    private val provider: PublicMarkets, @ApplicationContext private val context: Context) : ViewModel() {
     val markets = MutableStateFlow<List<PublicMarket>>(emptyList())
     val selected = MutableStateFlow("BTC-EUR")
     val candles = MutableStateFlow<List<Candle>>(emptyList())
@@ -29,11 +29,25 @@ import pt.pocketalpha.core.Candle
     val networkBusy = MutableStateFlow(false)
     val connected = MutableStateFlow(false)
     private val sessionOrders = mutableSetOf<String>()
+    val research = MutableStateFlow<List<Pair<String,String>>>(emptyList())
     val busy = MutableStateFlow(false)
     private var lastRefresh = 0L
-    init { run {
+    init {
+        viewModelScope.launch { PaperSessionService.status.collect { session ->
+            val id = account.value?.id
+            if (id != null && id == session.accountId) {
+                try {
+                    val restored = ledger.restore(id)
+                    val records = ledger.research(id)
+                    val observed = provider.cached(selected.value)
+                    if (account.value?.id == id) { account.value=restored; history.value=ledger.history(id);research.value=records;candles.value=observed;connected.value=session.active }
+                } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                catch (failure: Exception) { error.value=failure.message }
+            }
+        } }
+        run {
         reloadAccounts()
-        accounts.value.firstOrNull()?.let { info -> account.value = ledger.restore(info.id); selected.value = info.market; history.value = ledger.history(info.id) }
+        accounts.value.firstOrNull()?.let { info -> account.value = ledger.restore(info.id); selected.value = info.market; history.value = ledger.history(info.id); research.value=ledger.research(info.id) }
         candles.value = provider.cached(selected.value)
         refresh()
     } }
@@ -60,7 +74,7 @@ import pt.pocketalpha.core.Candle
     }
     private fun network(block: suspend () -> Unit) { viewModelScope.launch {
         if (networkBusy.value) return@launch
-        networkBusy.value = true; connected.value = false
+        networkBusy.value = true; connected.value = false; error.value = null
         try { block() } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
         catch (failure: Exception) { error.value = failure.message; sessionOrders.clear() }
         finally { networkBusy.value = false }
@@ -68,21 +82,21 @@ import pt.pocketalpha.core.Candle
     fun refresh() = network { refreshData() }
     fun select(market: String) = network {
         require(markets.value.any { it.id == market })
-        selected.value = market; connected.value = false; lastRefresh = 0; sessionOrders.clear(); account.value = null; history.value = emptyList()
+        selected.value = market; connected.value = false; lastRefresh = 0; sessionOrders.clear(); account.value = null; history.value = emptyList(); research.value = emptyList()
         candles.value = provider.cached(market)
         refreshData()
     }
     fun open(id: String) = run {
         val info = accounts.value.first { it.id == id }
-        account.value = ledger.restore(id); history.value = ledger.history(id)
+        account.value = ledger.restore(id); history.value = ledger.history(id); research.value = ledger.research(id)
         if (selected.value != info.market) { connected.value = false; sessionOrders.clear(); selected.value = info.market; candles.value = provider.cached(info.market); lastRefresh = 0 }
     }
     fun create(capital: String) = run {
         val market = markets.value.first { it.id == selected.value }
-        val policy = LocalPolicy("local-public-conservative-1", "10", "10", "5", "5", "0.05", "0.01", market.step,
-            market.step, market.minimum, "100", "0.10", "0.10", "0.03", 7200, "20", 3600, false)
+        val policy = LocalPolicy("local-public-paper-2", "10", "10", "5", "5", "0.05", "0.01", market.step,
+            market.step, market.minimum, "100", "0.10", "0.10", "0.03", 7200, "20", 10800, false)
         account.value = ledger.createPublic(UUID.randomUUID().toString(), capital, Instant.now().toString(), policy, market.id)
-        history.value = emptyList(); reloadAccounts()
+        history.value = emptyList(); research.value = emptyList(); reloadAccounts()
     }
     fun order(side: String, quantity: String) = run {
         require(connected.value) { "Provider connection not verified" }
@@ -92,7 +106,17 @@ import pt.pocketalpha.core.Candle
         require(Instant.now().minusSeconds(7200) <= Instant.parse(last.close_time)) { "Stale provider data" }
         account.value = ledger.submit(active.id, active.revision, PaperCommand(UUID.randomUUID().toString(), Instant.now().toString(), "ORDER",
             side, quantity, last.close, last.close_time))
-        account.value?.book?.pending?.id?.let { sessionOrders.add(it) }
+        account.value?.book?.pending?.id?.let { orderId ->
+            sessionOrders.add(orderId)
+            if (accounts.value.first { it.id == active.id }.policy.version == "local-public-paper-2") {
+                try { context.startForegroundService(android.content.Intent(context,PaperSessionService::class.java).putExtra("account",active.id).putExtra("mode","MANUAL_MONITOR").putExtra("order",orderId)) }
+                catch (failure: Exception) {
+                    val latest=ledger.restore(active.id)
+                    account.value=ledger.submit(active.id,latest.revision,PaperCommand(UUID.randomUUID().toString(),Instant.now().toString(),"CANCEL"))
+                    throw failure
+                }
+            }
+        }
         history.value = ledger.history(active.id)
     }
     fun processLatest() = run {
@@ -119,7 +143,7 @@ import pt.pocketalpha.core.Candle
     fun restore(bytes: ByteArray, password: String) = run {
         account.value = withContext(Dispatchers.IO) { ledger.importPortable(PortableBackup.decrypt(bytes, password), allowSynthetic = false) }
         connected.value = false; sessionOrders.clear(); lastRefresh = 0
-        reloadAccounts(); history.value = ledger.history(requireNotNull(account.value).id)
+        reloadAccounts(); history.value = ledger.history(requireNotNull(account.value).id); research.value=ledger.research(requireNotNull(account.value).id)
         selected.value = accounts.value.first { it.id == requireNotNull(account.value).id }.market
         candles.value = provider.cached(selected.value)
     }

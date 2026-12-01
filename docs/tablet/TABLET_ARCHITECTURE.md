@@ -24,10 +24,23 @@ WorkManager is deferred maintenance/import scheduling, not a continuous trading 
 
 Runtime/native ABI proof → financial golden equality → transactional ledger/recovery → real public provider provenance → bounded local research → risk/PAPER orchestration → tablet UI and hardware endurance. No gate may be replaced by the previous server-backed E2E success. Standalone readiness stays NO until all essential paths work without external Pocket Alpha services.
 
-## Native operational integration update
+## Native operational integration — PAPER 0.2
 
-The production launch route is now LocalWorkspaceScreen → Hilt LocalWorkspaceModel → LocalPaperLedger/LocalFinancialDatabase and PublicMarkets/PublicHistoryDatabase. Python embedding remains unqualified and is not a runtime dependency. Legacy PocketApplication is explicitly optional, with a return-to-local action and debug regression entry. Public provider reads do not require Pocket Alpha services. The old backend cache worker is cancelled on default startup.
+Default launch is LocalWorkspaceScreen → Hilt LocalWorkspaceModel → LocalPaperLedger /
+LocalFinancialDatabase and PublicMarkets / PublicHistoryDatabase. Forecasts run in Chaquopy
+Python 3.12 on arm64-v8a/x86_64, using the same portable Python source as macOS. Instrumentation
+compares embedded forecasts and native strategy/risk/financial state to the original Python
+oracle. Optional server-client screens remain isolated; the default startup cancels the old
+backend cache worker. No Pocket Alpha service, Mac or Hetzner is required.
 
-The shipped local slice supports actual EUR spot observations, SMA/EMA, isolated manual PAPER experiments and password-derived portable backups. Operational journals use a separate version/origin from synthetic engineering fixtures. Automatic entry strategies, consolidated multi-market authority, day rollover, background trading and biometric gates remain disabled/incomplete; preserve all source financial boundaries when implementing them.
+The slice supports actual EUR spot observations, SMA/EMA, isolated manual/experimental automatic
+PAPER sessions and password-derived backups. New accounts add observed-mark UTC rollover and
+a 3-hour order lifetime. Consolidated multi-market authority, biometric gates, economic validation
+and physical endurance remain incomplete. Native strategy projections remain independent of
+execution; orchestration presents quantities to the independent ledger risk gate.
 
-Post-Preview development adds `LocalTrendReview` as an independent read-only research component, with Python-derived decision/horizon fixtures shared by JVM and device tests. `StrategyReviewAdapter` binds actual candles to qualified SMA outputs but supplies no unqualified native forecasts. Its UI diagnostics have no path to the financial authority. See [scope and missing contracts](NATIVE_STRATEGY_REVIEW.md). No persistence or migration changes.
+Room migration 1→2 adds the encrypted chained research journal and revision/head fields without
+rewriting financial ciphertext. Portable backup bounds are 64 MiB with per-record limits.
+Coherent whole-database rollback remains outside the journal tamper-detection guarantee.
+See [current runtime](AUTOPILOT_RUNTIME.md); older native-review documentation describes the
+pre-0.2 stage. Full product readiness remains NO.

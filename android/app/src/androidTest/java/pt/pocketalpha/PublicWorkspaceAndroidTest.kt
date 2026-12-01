@@ -18,10 +18,10 @@ class PublicWorkspaceAndroidTest {
     @Test fun productionLaunchIsLocalWithoutServerCredentials() {
         compose.waitUntil(15000) { compose.onAllNodesWithText("Local workspace").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Local workspace").assertExists()
-        compose.onNodeWithText("Pocket Alpha Tablet — Preview 0.1").assertExists()
+        compose.onNodeWithText("Pocket Alpha Tablet — PAPER 0.2 Experimental").assertExists()
         val context = compose.activity
-        assertEquals("Pocket Alpha Tablet — Preview 0.1", context.applicationInfo.loadLabel(context.packageManager).toString())
-        assertEquals("0.1-preview", context.packageManager.getPackageInfo(context.packageName, 0).versionName)
+        assertEquals("Pocket Alpha Tablet — PAPER 0.2 Experimental", context.applicationInfo.loadLabel(context.packageManager).toString())
+        assertEquals("0.2-paper", context.packageManager.getPackageInfo(context.packageName, 0).versionName)
         compose.onNodeWithText("HTTPS server origin").assertDoesNotExist()
         compose.onNodeWithText("Private tablet storage · no Pocket Alpha server · real-money execution disabled").assertExists()
         if (InstrumentationRegistry.getArguments().getString("realProvider") == "true") {
@@ -31,8 +31,8 @@ class PublicWorkspaceAndroidTest {
             val image = compose.onRoot().captureToImage().asAndroidBitmap()
             val directory = java.io.File(compose.activity.getExternalFilesDir(null),"screenshots").apply { mkdirs() }
             java.io.File(directory,"local-real-market.png").outputStream().use { image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) }
-            compose.onNodeWithTag("local-workspace-grid").performScrollToNode(hasText("Strategy research review · read only"))
-            compose.onNodeWithText("NO_TRADE · MISSING_EVIDENCE").assertExists()
+            compose.onNodeWithTag("local-workspace-grid").performScrollToNode(hasText("Latest recorded PAPER forecast"))
+            compose.onNodeWithText("Latest recorded PAPER forecast").assertExists()
             compose.onNodeWithTag("local-workspace-grid").performScrollToNode(hasText("Create new PAPER experiment"))
             compose.onNodeWithText("Create new PAPER experiment").performClick()
             val workspace = androidx.lifecycle.ViewModelProvider(compose.activity)[LocalWorkspaceModel::class.java]

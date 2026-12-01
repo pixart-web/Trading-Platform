@@ -1,0 +1,9 @@
+-r ../requirements-runtime.lock
+cffi==2.1.1
+cryptography==50.0.0
+pycparser==3.12
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10
+altgraph==0.17.5
+macholib==1.16.4
+setuptools==84.2.1

@@ -1,45 +1,52 @@
 {
   "baseline": "c3b843f",
   "method": "AST import statements; conservative includes TYPE_CHECKING and optional imports; no runtime or Android compatibility proof",
-  "module_count": 177,
+  "module_count": 185,
   "external_roots": {
-    "argparse": 6,
-    "base64": 3,
+    "argparse": 7,
+    "base64": 4,
     "bisect": 1,
     "calendar": 1,
-    "collections": 20,
+    "collections": 21,
+    "concurrent": 1,
     "contextlib": 4,
     "copy": 1,
+    "cryptography": 2,
     "dataclasses": 12,
-    "datetime": 74,
-    "decimal": 72,
+    "datetime": 79,
+    "decimal": 77,
     "defusedxml": 2,
     "email": 3,
     "enum": 25,
     "fastapi": 22,
     "getpass": 1,
-    "hashlib": 29,
+    "hashlib": 32,
     "hmac": 4,
     "importlib": 1,
     "itertools": 2,
-    "json": 41,
+    "json": 46,
     "logging": 4,
-    "os": 3,
-    "pathlib": 10,
-    "platform": 1,
-    "pydantic": 53,
+    "math": 1,
+    "os": 4,
+    "pathlib": 13,
+    "platform": 3,
+    "pydantic": 54,
     "pydantic_settings": 3,
     "random": 1,
-    "re": 4,
+    "re": 5,
     "redis": 3,
     "secrets": 2,
     "sqlalchemy": 89,
-    "sqlite3": 3,
-    "sys": 1,
+    "sqlite3": 4,
+    "subprocess": 2,
+    "sys": 4,
+    "tempfile": 1,
+    "threading": 1,
     "time": 4,
-    "typing": 75,
-    "urllib": 11,
-    "uuid": 78
+    "tkinter": 1,
+    "typing": 79,
+    "urllib": 12,
+    "uuid": 81
   },
   "modules": {
     "pocket_alpha": {
@@ -1083,6 +1090,167 @@
         "pocket_alpha.market_data.storage",
         "sqlalchemy",
         "sqlalchemy.orm",
+        "uuid"
+      ]
+    },
+    "pocket_alpha.desktop": {
+      "path": "src/pocket_alpha/desktop/__init__.py",
+      "sha256_words": [
+        3232626619,
+        506441686,
+        2893019866,
+        4165078512,
+        4198239277,
+        494748586,
+        803889747,
+        1165370799
+      ],
+      "imports": []
+    },
+    "pocket_alpha.desktop.app": {
+      "path": "src/pocket_alpha/desktop/app.py",
+      "sha256_words": [
+        2041207636,
+        4081487209,
+        3553295355,
+        394752222,
+        664816914,
+        3617087650,
+        3822073905,
+        426753535
+      ],
+      "imports": [
+        "argparse",
+        "collections.abc",
+        "concurrent.futures",
+        "cryptography",
+        "datetime",
+        "decimal",
+        "json",
+        "pathlib",
+        "platform",
+        "pocket_alpha.desktop.config",
+        "pocket_alpha.desktop.engine",
+        "pocket_alpha.desktop.public",
+        "pocket_alpha.desktop.storage",
+        "pocket_alpha.paper_trading.models",
+        "pocket_alpha.portable.intelligence",
+        "pydantic",
+        "sys",
+        "tempfile",
+        "threading",
+        "tkinter",
+        "typing",
+        "uuid"
+      ]
+    },
+    "pocket_alpha.desktop.config": {
+      "path": "src/pocket_alpha/desktop/config.py",
+      "sha256_words": [
+        4245931649,
+        2768052298,
+        956111466,
+        2360826610,
+        4113517865,
+        3971601656,
+        1858062504,
+        3836770399
+      ],
+      "imports": [
+        "datetime",
+        "decimal",
+        "hashlib",
+        "json",
+        "pathlib",
+        "platform",
+        "pocket_alpha.backtesting.inputs",
+        "pocket_alpha.backtesting.models",
+        "pocket_alpha.domain.market",
+        "pocket_alpha.domain.models",
+        "pocket_alpha.intelligence.technical.models",
+        "pocket_alpha.market_data.providers",
+        "pocket_alpha.paper_trading.models",
+        "pocket_alpha.portable.intelligence",
+        "pocket_alpha.strategies.models",
+        "subprocess",
+        "sys"
+      ]
+    },
+    "pocket_alpha.desktop.engine": {
+      "path": "src/pocket_alpha/desktop/engine.py",
+      "sha256_words": [
+        1921191095,
+        2794757177,
+        2108577023,
+        2234700202,
+        584085084,
+        2938684082,
+        2376381784,
+        596742628
+      ],
+      "imports": [
+        "datetime",
+        "decimal",
+        "pocket_alpha.backtesting.models",
+        "pocket_alpha.desktop.config",
+        "pocket_alpha.domain.market",
+        "pocket_alpha.forecasts.models",
+        "pocket_alpha.forecasts.service",
+        "pocket_alpha.paper_trading.engine",
+        "pocket_alpha.paper_trading.models",
+        "pocket_alpha.portable.intelligence",
+        "pocket_alpha.strategies.engine",
+        "typing",
+        "uuid"
+      ]
+    },
+    "pocket_alpha.desktop.public": {
+      "path": "src/pocket_alpha/desktop/public.py",
+      "sha256_words": [
+        2697963885,
+        3196827725,
+        236525334,
+        2443758037,
+        3322444164,
+        3510011823,
+        3593088458,
+        3623554324
+      ],
+      "imports": [
+        "datetime",
+        "decimal",
+        "json",
+        "pocket_alpha.common.public_http",
+        "re",
+        "urllib.parse"
+      ]
+    },
+    "pocket_alpha.desktop.storage": {
+      "path": "src/pocket_alpha/desktop/storage.py",
+      "sha256_words": [
+        718812313,
+        4283426578,
+        638320653,
+        2952314701,
+        791192082,
+        450125983,
+        1648449611,
+        3636178103
+      ],
+      "imports": [
+        "base64",
+        "cryptography.hazmat.primitives.ciphers.aead",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "pocket_alpha.desktop.engine",
+        "pocket_alpha.paper_trading.models",
+        "pocket_alpha.portable.intelligence",
+        "sqlite3",
+        "subprocess",
+        "sys",
+        "typing",
         "uuid"
       ]
     },
@@ -2977,6 +3145,41 @@
         "sqlalchemy.orm",
         "typing",
         "uuid"
+      ]
+    },
+    "pocket_alpha.portable": {
+      "path": "src/pocket_alpha/portable/__init__.py",
+      "sha256_words": [
+        701412661,
+        2464417020,
+        1781301513,
+        1439363916,
+        1899466415,
+        421621450,
+        1129258027,
+        1330913101
+      ],
+      "imports": []
+    },
+    "pocket_alpha.portable.intelligence": {
+      "path": "src/pocket_alpha/portable/intelligence.py",
+      "sha256_words": [
+        3705083608,
+        1431691230,
+        2610284,
+        2125866258,
+        1867758523,
+        1430306853,
+        905736429,
+        511757441
+      ],
+      "imports": [
+        "datetime",
+        "decimal",
+        "hashlib",
+        "json",
+        "math",
+        "typing"
       ]
     },
     "pocket_alpha.portfolio": {

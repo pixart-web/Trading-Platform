@@ -44,6 +44,7 @@ private fun BigDecimal.over80(other: BigDecimal) = Decimal80.div(this, other)
         require(d(spread).over80(d("2")).plus80(d(slippage)).plus80(d(impact)) < d("10000"))
         require(d(minimumQuantity).remainder(d(step)).compareTo(BigDecimal.ZERO) == 0)
         require(maximumAge in 0..2592000 && lifetime in 1..2592000)
+        if (version == "local-public-paper-2") require(lifetime >= 10800) { "H1 PAPER orders require a lifetime covering an eligible future bar" }
     }
 }
 @Serializable data class PaperCommand(
@@ -56,7 +57,7 @@ private fun BigDecimal.over80(other: BigDecimal) = Decimal80.div(this, other)
 @Serializable data class LocalBook(val cash: String, val quantity: String = "0", val basis: String = "0",
     val fees: String = "0", val realized: String = "0", val highWater: String,
     val dailyStart: String, val day: String, val at: String,
-    val pending: LocalOrder? = null, val lastBarOpen: String? = null, val reason: String? = null, val halted: Boolean = false)
+    val pending: LocalOrder? = null, val lastBarOpen: String? = null, val reason: String? = null, val halted: Boolean = false, val lastMark: String? = null)
 
 data class LocalValuation(val availableCash: String, val reservedCash: String, val reservedQuantity: String, val equity: String, val unrealized: String)
 
@@ -66,6 +67,7 @@ class FinancialKernel(private val policy: LocalPolicy) {
         listOf(book.cash, book.quantity, book.basis, book.fees).forEach { require(d(it) >= BigDecimal.ZERO) }
         require(d(book.highWater) > BigDecimal.ZERO && d(book.dailyStart) > BigDecimal.ZERO)
         d(book.realized)
+        book.lastMark?.let { require(d(it) > BigDecimal.ZERO) }
         book.pending?.let {
             require(it.side in setOf("BUY", "SELL") && it.id.isNotBlank() && it.id.length <= 128)
             require(d(it.remaining) > BigDecimal.ZERO && d(it.reference) > BigDecimal.ZERO)
@@ -129,10 +131,24 @@ class FinancialKernel(private val policy: LocalPolicy) {
         listOf(command.quantity, command.price, command.volume).forEach { d(it) }
         require(command.id.isNotBlank() && command.id.length <= 128)
         val now = Instant.parse(command.at); require(now >= Instant.parse(book.at))
+        if (command.kind == "TIMER" && policy.version == "local-public-paper-2") {
+            val pending = book.pending
+            return if (pending != null && now >= Instant.parse(pending.approvedAt).plusSeconds(policy.lifetime))
+                book.copy(at = now.toString(),pending = null,reason = "ORDER_LIFETIME")
+                else book.copy(at = now.toString())
+        }
+        if (command.kind == "CANCEL" && policy.version == "local-public-paper-2")
+            return book.copy(at = now.toString(), pending = null, reason = "OPERATOR_CANCEL")
         if (command.kind == "SUSPEND" || command.kind == "KILL")
             return book.copy(at = now.toString(), pending = null, reason = "OPERATOR_${command.kind}", halted = true)
         require(!book.halted) { "Explicit new experiment required after suspension/kill" }
-        // No synthetic day rollover: daily counters require a separately qualified scheduler.
+        // Preserve v1 replay exactly. New accounts roll on the last actually observed mark;
+        // no missed prices/fills are invented and high-water drawdown is never reset.
+        if (now.toString().take(10) != book.day && policy.version == "local-public-paper-2") {
+            require(d(book.quantity).signum() == 0 || book.lastMark != null)
+            val marked = d(book.cash).plus80(d(book.quantity).times80(d(book.lastMark ?: "0")))
+            book = book.copy(day = now.toString().take(10), dailyStart = Decimal80.text(marked))
+        }
         require(now.toString().take(10) == book.day) { "DAY_BOUNDARY_REQUIRES_RECONCILIATION" }
         if (command.kind == "ORDER") {
             val reason = admit(book, command.side, command.quantity, command.price, command.quoteClose, command.at)
@@ -146,6 +162,7 @@ class FinancialKernel(private val policy: LocalPolicy) {
         book = book.copy(lastBarOpen = open.toString())
         if (java.time.Duration.between(close, now) > java.time.Duration.ofSeconds(policy.maximumAge))
             return book.copy(at = now.toString(), pending = null, reason = "STALE_EXECUTION_DATA")
+        if (policy.version == "local-public-paper-2") book = book.copy(lastMark = command.price)
         val observedMark = d(command.price)
         book = book.copy(highWater = Decimal80.text(d(book.highWater).max(d(book.cash).plus80(d(book.quantity).times80(observedMark)))))
         riskHalt(book, observedMark)?.let { return book.copy(at = now.toString(), pending = null, reason = it, halted = true) }

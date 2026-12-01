@@ -19,6 +19,7 @@ class LocalStandaloneEngineTest {
         val text = instrumentation.context.assets.open("local-kernel-golden.json").bufferedReader().use { it.readText() }
         verifyLocalGolden(text)
         verifyStrategyGolden(instrumentation.context.assets.open("local-strategy-golden.json").bufferedReader().use { it.readText() })
+        verifyEmbeddedPaper(instrumentation.targetContext,instrumentation.context.assets.open("operational-paper-golden.json").bufferedReader().use { it.readText() })
         val json = Json
         val root = json.parseToJsonElement(text).jsonObject
         val policy = json.decodeFromJsonElement<LocalPolicy>(root.getValue("policy"))

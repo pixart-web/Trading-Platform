@@ -14,6 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+desktop = ["cryptography==50.0.0"]
 dev = ["ruff>=0.9,<1", "mypy>=1.14,<2", "pytest>=9.0.3,<10", "pytest-cov>=6,<7", "httpx>=0.28,<1", "types-defusedxml>=0.7.0.20260504,<1"]
 
 [tool.ruff]
@@ -27,7 +28,7 @@ select = ["E", "F", "I", "UP", "B"]
 python_version = "3.12"
 strict = true
 files = ["src", "tests"]
-exclude = ["^\\.venv/", "^frontend/(node_modules|\\.next)/", "^android/(?:.*/)?build/"]
+exclude = ["^\\.venv/", "^(build|dist)/", "^frontend/(node_modules|\\.next)/", "^android/(?:.*/)?build/"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

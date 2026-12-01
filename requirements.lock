@@ -41,3 +41,8 @@ typing-inspection==0.4.4
 typing_extensions==4.16.0
 tzdata==2026.3
 uvicorn==0.52.4
+
+# Desktop encryption and its CFFI runtime (also exercised by the full test suite).
+cffi==2.1.1
+cryptography==50.0.0
+pycparser==3.12

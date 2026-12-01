@@ -17,13 +17,13 @@ object PortableBackup {
         finally { spec.clearPassword() }
     }
     fun encrypt(value: String, password: String): ByteArray {
-        val bytes = value.toByteArray(Charsets.UTF_8); require(bytes.size <= 8 * 1024 * 1024)
+        val bytes = value.toByteArray(Charsets.UTF_8); require(bytes.size <= 64 * 1024 * 1024)
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key(password, salt)); updateAAD(magic + salt) }
         return magic + salt + cipher.iv + cipher.doFinal(bytes)
     }
     fun decrypt(value: ByteArray, password: String): String {
-        require(value.size in 48..(8 * 1024 * 1024 + 48) && value.copyOfRange(0, 4).contentEquals(magic))
+        require(value.size in 48..(64 * 1024 * 1024 + 48) && value.copyOfRange(0, 4).contentEquals(magic))
         val salt = value.copyOfRange(4, 20)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
             init(Cipher.DECRYPT_MODE, key(password, salt), GCMParameterSpec(128, value.copyOfRange(20, 32)))
