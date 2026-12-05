@@ -19,7 +19,7 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
     <aside className="primary-sidebar" aria-label="Main navigation">
       <Link className="terminal-brand" href="/overview" aria-label="PocketAlpha — home"><PocketAlphaLogo/><span><strong>PocketAlpha</strong><small>INVESTMENT TERMINAL</small></span></Link>
       <nav className="primary-nav" aria-label="Main navigation">{groups.map(group => <div className="nav-group" key={group.title}><small>{group.title}</small>{group.items.map(([label, href, icon]) => <Link key={label} href={href} aria-current={pathname === href ? "page" : undefined}><span className="nav-index" aria-hidden="true">{icon}</span>{label}</Link>)}</div>)}</nav>
-      <div className="system-rail"><small>WORKSPACE</small><span>Research with provenance</span><span>Real execution remains gated</span><b>Market Intelligence · 0.4</b></div>
+      <div className="system-rail"><small>WORKSPACE</small><span>Research with provenance</span><span>Real execution remains gated</span><b>Advanced Charting · 0.5</b></div>
     </aside>
     <div className="terminal-stage">
       <header className="terminal-topbar">

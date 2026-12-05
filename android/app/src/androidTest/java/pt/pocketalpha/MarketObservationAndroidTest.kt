@@ -35,6 +35,16 @@ for venue,symbol in [('coinbase','BTC-EUR'),('binance','BTC-USDT'),('kucoin','BT
     assert state['stats']['change_pct']=='10.0000'
     assert state['book']['bids_notional']=='200'
     assert state['book']['spread_bps']=='99.5025'
+from pocket_alpha.portable.charting import analyze
+from datetime import datetime,timezone,timedelta
+start=datetime(2026,1,1,tzinfo=timezone.utc)
+bars=[]
+for i in range(60):
+    bars.append(dict(market_id='BTC-EUR',timeframe='1h',source='coinbase-public',open_time=(start+timedelta(hours=i)).isoformat(),close_time=(start+timedelta(hours=i+1)).isoformat(),received_at=(start+timedelta(hours=i+2)).isoformat(),open=str(100+i),high=str(102+i),low=str(99+i),close=str(101+i),volume='10'))
+chart=analyze(bars,'BTC-EUR','1h','coinbase-public','2026-02-01T00:00:00Z')
+sma=next(row for row in chart['indicators'] if row['kind']=='SMA')
+assert sma['points'][19]['features'][0]['value']=='110.5'
+assert sma['points'][18]['features'][0]['value'] is None
 qualified='SYNTHETIC_3_VENUES_EXACT'
 """.trimIndent()
         builtins.callAttr("exec",script,namespace)

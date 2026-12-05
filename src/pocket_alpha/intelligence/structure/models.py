@@ -1,4 +1,3 @@
-from enum import StrEnum
 from typing import Literal
 
 from pydantic import Field
@@ -6,6 +5,12 @@ from pydantic import Field
 from pocket_alpha.domain.market import Identifier, Price, UTCDateTime
 from pocket_alpha.domain.models import DomainModel, Timeframe
 from pocket_alpha.market_data.quality import FreshnessPolicy
+from pocket_alpha.portable.structure_kernel import BreakKind as BreakKind
+from pocket_alpha.portable.structure_kernel import Direction as Direction
+from pocket_alpha.portable.structure_kernel import StructureReason as StructureReason
+from pocket_alpha.portable.structure_kernel import StructureState as StructureState
+from pocket_alpha.portable.structure_kernel import SwingKind as SwingKind
+from pocket_alpha.portable.structure_kernel import SwingRelation as SwingRelation
 
 
 class StructureSpec(DomainModel):
@@ -14,49 +19,6 @@ class StructureSpec(DomainModel):
     right_bars: int = Field(default=2, ge=1, le=100, strict=True)
     pivot_policy: Literal["STRICT"] = "STRICT"
     break_policy: Literal["CLOSE_CROSS"] = "CLOSE_CROSS"
-
-
-class SwingKind(StrEnum):
-    HIGH = "HIGH"
-    LOW = "LOW"
-
-
-class SwingRelation(StrEnum):
-    FIRST = "FIRST"
-    HH = "HH"
-    LH = "LH"
-    HL = "HL"
-    LL = "LL"
-    EQUAL = "EQUAL"
-
-
-class Direction(StrEnum):
-    UP = "UP"
-    DOWN = "DOWN"
-
-
-class StructureState(StrEnum):
-    NEUTRAL = "NEUTRAL"
-    BULLISH = "BULLISH"
-    BEARISH = "BEARISH"
-    TRANSITIONING = "TRANSITIONING"
-
-
-class StructureReason(StrEnum):
-    INSUFFICIENT_SWINGS = "INSUFFICIENT_SWINGS"
-    HIGHER_HIGHS_AND_LOWS = "HIGHER_HIGHS_AND_LOWS"
-    LOWER_HIGHS_AND_LOWS = "LOWER_HIGHS_AND_LOWS"
-    MIXED_OR_EQUAL_SWINGS = "MIXED_OR_EQUAL_SWINGS"
-    INITIAL_BREAK = "INITIAL_BREAK"
-    TREND_CONTINUATION = "TREND_CONTINUATION"
-    STRUCTURAL_FAILURE = "STRUCTURAL_FAILURE"
-    REVERSAL_CONFIRMED = "REVERSAL_CONFIRMED"
-
-
-class BreakKind(StrEnum):
-    INITIAL_BREAK = "INITIAL_BREAK"
-    BOS = "BOS"
-    CHOCH = "CHOCH"
 
 
 class SwingPoint(DomainModel):

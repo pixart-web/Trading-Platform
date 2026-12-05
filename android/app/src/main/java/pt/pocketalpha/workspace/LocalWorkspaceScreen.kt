@@ -105,7 +105,7 @@ import pt.pocketalpha.feature.*
             if (busy || networkBusy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (lockedAccounts > 0) item { Note("$lockedAccounts experiments cannot be decrypted. They were preserved; restore a portable backup as a new experiment.", true) }
             error?.let { item { Note(it, true) } }
-            if (page == "Overview") item(key="market-observations",span = { GridItemSpan(maxLineSpan) }) { MarketObservationWorkspace() }
+            if (page == "Overview") item(key="market-observations",span = { GridItemSpan(maxLineSpan) }) { MarketObservationWorkspace(research.asReversed().mapNotNull { (_,text) -> runCatching { Json.parseToJsonElement(text).jsonObject["forecast"] as? JsonObject }.getOrNull() }.firstOrNull {it["status"]?.jsonPrimitive?.content=="AVAILABLE"}) }
             if (page == "Institutions") item(span = { GridItemSpan(maxLineSpan) }) { InstitutionalWorkspace() }
             if (page != "Institutions") item(span = { GridItemSpan(maxLineSpan) }) { PocketCard("Public market · $selected / PAPER input") {
                 Text(if (connected) "Provider response verified" else "Disconnected / cached observations only", color = if(connected) Accent else Amber)

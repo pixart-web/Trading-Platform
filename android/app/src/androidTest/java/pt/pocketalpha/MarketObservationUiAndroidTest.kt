@@ -18,6 +18,7 @@ class MarketObservationUiAndroidTest {
         if(InstrumentationRegistry.getArguments().getString("realObservations")=="true") {
             compose.waitUntil(90000) {compose.onAllNodesWithText("binance public snapshot",substring=true).fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithContentDescription("Candlestick chart",substring=true).fetchSemanticsNodes().isNotEmpty()}
             compose.onNodeWithText("BTC-USDT",substring=false).assertExists()
+            compose.onNodeWithText("RSI",substring=false).assertExists()
             compose.activity.runOnUiThread {compose.activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)}
             compose.waitForIdle()
             val image=compose.onRoot().captureToImage().asAndroidBitmap()

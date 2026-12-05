@@ -210,7 +210,7 @@ class Application:
         self.c = controller
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.busy = False
-        root.title("PocketAlpha — Market Intelligence Preview 0.4")
+        root.title("PocketAlpha — Advanced Charting Preview 0.5")
         root.geometry("1520x980")
         root.minsize(1100, 800)
         root.configure(bg="#0b1017")
@@ -345,7 +345,7 @@ class Application:
 
         terminal = ttk.Frame(self.tabs, padding=10)
         self.tabs.add(terminal, text="Market Intelligence")
-        self.market_view = MarketView(terminal)
+        self.market_view = MarketView(terminal, self.chart_records)
         self.tabs.tk.call(str(self.tabs), "select", 5)
         self.institutional_page = str(institutional)
         self.tabs.bind("<<NotebookTabChanged>>", self.on_tab_changed)
@@ -430,6 +430,31 @@ class Application:
         self.root.protocol("WM_DELETE_WINDOW", self.close)
         self.update()
         self.root.after(60000, self.tick)
+
+    def chart_records(self) -> dict[str, Any]:
+        if self.busy or self.c.engine is None:
+            return {}
+        engine = self.c.engine
+        forecast = next(
+            (
+                d["forecast"]
+                for d in reversed(engine.decisions)
+                if d.get("forecast") and d["forecast"].get("status") == "AVAILABLE"
+            ),
+            None,
+        )
+        fills = [
+            dict(
+                id=str(f.fill_id),
+                at=f.at.isoformat(),
+                price=str(f.price),
+                side=f.side,
+                market_id=engine.config.market.market_id,
+                source="coinbase-public",
+            )
+            for f in engine.state().fills[-200:]
+        ]
+        return dict(forecast=forecast, fills=fills) if forecast else dict(fills=fills)
 
     def select_tab(self, index: int) -> None:
         self.tabs.tk.call(str(self.tabs), "select", index)

@@ -448,6 +448,17 @@ class Observations:
             generated_at=datetime.now(UTC).isoformat(),
             errors={},
         )
+        if action == "chart":
+            from pocket_alpha.portable.charting import bundle
+
+            try:
+                result.update(bundle(self, venue, symbol, frame))
+                result["errors"].update(result.pop("chart_errors"))
+            except Exception:
+                result.update(history=None, chart=None)
+                result["errors"]["chart"] = "Chart source unavailable; no substitute analytics"
+            result["generated_at"] = datetime.now(UTC).isoformat()
+            return result
         tasks: dict[str, Callable[[], Any]]
         if action == "snapshot":
             tasks = dict(

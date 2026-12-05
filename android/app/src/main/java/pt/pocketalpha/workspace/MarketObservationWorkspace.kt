@@ -35,7 +35,7 @@ class MarketObservationBridge(private val context: Context) {
 private fun JsonObject?.objectOrNull(key: String) = this?.get(key) as? JsonObject
 private fun JsonObject?.text(key: String) = this?.get(key)?.jsonPrimitive?.contentOrNull ?: "—"
 
-@Composable fun MarketObservationWorkspace() {
+@Composable fun MarketObservationWorkspace(recordedForecast: JsonObject? = null) {
     val context=LocalContext.current
     val uri=androidx.compose.ui.platform.LocalUriHandler.current
     val lifecycle=LocalLifecycleOwner.current.lifecycle
@@ -63,7 +63,7 @@ private fun JsonObject?.text(key: String) = this?.get(key)?.jsonPrimitive?.conte
                 busy=true
                 try {
                     snapshot=withContext(Dispatchers.IO) {bridge.execute("snapshot",venue,symbol,frame)}
-                    history=withContext(Dispatchers.IO) {bridge.execute("history",venue,symbol,frame)}
+                    history=withContext(Dispatchers.IO) {bridge.execute("chart",venue,symbol,frame)}
                     overview=withContext(Dispatchers.IO) {bridge.execute("overview",venue,symbol,frame)}
                     if(first) {
                         references=withContext(Dispatchers.IO) {bridge.execute("reference",venue,symbol,frame)}
@@ -102,7 +102,7 @@ private fun JsonObject?.text(key: String) = this?.get(key)?.jsonPrimitive?.conte
         val chartPanel: @Composable (Modifier) -> Unit = { panelModifier -> PocketCard("Price & volume / $symbol",panelModifier) {
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {listOf("1m","5m","15m","1h","1d").forEach {f->FilterChip(selected=frame==f,onClick={frame=f},label={Text(f)})}}
             if(candles.isEmpty()) Note("History unavailable or loading; no synthetic candles")
-            else FinancialChart(candles,Modifier.height(300.dp))
+            else AdvancedChart(candles,history.objectOrNull("chart"),recordedForecast?.takeIf {it["market_id"]?.jsonPrimitive?.content==symbol && venue=="coinbase"})
             Note("${candles.size} closed bars · ${history.objectOrNull("history").text("missing_intervals")} missing intervals; no filling · received ${history.objectOrNull("history").text("received_at")}")
         } }
         val bookPanel: @Composable (Modifier) -> Unit = { panelModifier -> PocketCard("Order book / top20 snapshot",panelModifier) {

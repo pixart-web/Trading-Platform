@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { chartSchema } from "./charting";
 import { candleSchema } from "./market-data";
 const at=z.iso.datetime({offset:true});
 const money=z.string().max(100).regex(/^-?\d+(\.\d+)?([Ee][+-]?\d+)?$/).refine(v=>Number.isFinite(Number(v)));
@@ -6,6 +7,7 @@ const source=z.object({received_at:at,source:z.string().max(60)});
 const stats=source.extend({symbol:z.string(),venue:z.enum(["coinbase","binance","kucoin"]),quote_currency:z.enum(["EUR","USDT"]),last:money,open:money,high:money,low:money,volume_base:money,change_pct:money,event_at:at.nullable()});
 const level=z.object({price:money,quantity:money,notional:money});
 export const observationsSchema=z.object({version:z.literal("market-observations-1"),venue:z.enum(["coinbase","binance","kucoin"]),symbol:z.string(),quote_currency:z.enum(["EUR","USDT"]),generated_at:at,errors:z.record(z.string(),z.string().max(200)),
+ chart:chartSchema.nullable().optional(),
  stats:stats.nullable().optional(),ticker:source.extend({last:money,event_at:at.nullable()}).nullable().optional(),
  book:source.extend({bids:z.array(level).max(20),asks:z.array(level).max(20),bid:money,ask:money,spread:money,spread_bps:money,bids_notional:money,asks_notional:money,sequence:z.string().max(64),event_at:at.nullable()}).nullable().optional(),
  history:source.extend({candles:z.array(candleSchema).max(240),missing_intervals:z.number().int().min(0).max(240)}).nullable().optional(),
