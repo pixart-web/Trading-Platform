@@ -18,13 +18,15 @@ class PublicWorkspaceAndroidTest {
     @Test fun productionLaunchIsLocalWithoutServerCredentials() {
         compose.waitUntil(15000) { compose.onAllNodesWithText("Local workspace").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Local workspace").assertExists()
-        compose.onNodeWithText("PocketAlpha — Investment Preview 0.3").assertExists()
+        compose.onNodeWithText("PocketAlpha — Market Intelligence Preview 0.4").assertExists()
+        compose.onNodeWithText("Market Intelligence").assertExists()
         val context = compose.activity
-        assertEquals("PocketAlpha — Investment Preview 0.3", context.applicationInfo.loadLabel(context.packageManager).toString())
-        assertEquals("0.3-investment", context.packageManager.getPackageInfo(context.packageName, 0).versionName)
+        assertEquals("PocketAlpha — Market Intelligence Preview 0.4", context.applicationInfo.loadLabel(context.packageManager).toString())
+        assertEquals("0.4-market", context.packageManager.getPackageInfo(context.packageName, 0).versionName)
         compose.onNodeWithText("HTTPS server origin").assertDoesNotExist()
         compose.onNodeWithText("Private tablet storage · no Pocket Alpha server · real-money execution disabled").assertExists()
         if (InstrumentationRegistry.getArguments().getString("realProvider") == "true") {
+            compose.onNodeWithTag("local-workspace-grid").performScrollToNode(hasText("Public market",substring=true))
             compose.waitUntil(30000) { compose.onAllNodesWithText("Provider response verified").fetchSemanticsNodes().isNotEmpty() }
             compose.activity.runOnUiThread { compose.activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
             compose.waitForIdle()

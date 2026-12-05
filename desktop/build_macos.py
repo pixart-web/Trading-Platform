@@ -35,7 +35,7 @@ def main() -> None:
         dirty=bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)),
         code_tree_hash=current_code_hash(),
         environment_hash=current_environment_hash(),
-        version="0.3-investment",
+        version="0.4-market",
         architecture=platform.machine(),
         minimum_macos=platform.mac_ver()[0],
     )
@@ -78,8 +78,8 @@ def main() -> None:
     with plist.open("rb") as stream:
         properties = plistlib.load(stream)
     properties.update(
-        CFBundleShortVersionString="0.3",
-        CFBundleVersion="4",
+        CFBundleShortVersionString="0.4",
+        CFBundleVersion="5",
         NSHighResolutionCapable=True,
         LSMinimumSystemVersion=platform.mac_ver()[0],
     )
@@ -97,13 +97,13 @@ def main() -> None:
         "hdiutil",
         "create",
         "-volname",
-        "PocketAlpha Investment 0.3",
+        "PocketAlpha Market Intelligence 0.4",
         "-srcfolder",
         str(stage),
         "-ov",
         "-format",
         "UDZO",
-        str(ROOT / f"dist/PocketAlpha-Investment-0.3-{platform.machine()}.dmg"),
+        str(ROOT / f"dist/PocketAlpha-Market-0.4-{platform.machine()}.dmg"),
     )
 
 

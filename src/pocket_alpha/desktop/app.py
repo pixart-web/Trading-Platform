@@ -210,52 +210,52 @@ class Application:
         self.c = controller
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.busy = False
-        root.title("PocketAlpha — Investment Preview 0.3")
+        root.title("PocketAlpha — Market Intelligence Preview 0.4")
         root.geometry("1520x980")
         root.minsize(1100, 800)
-        root.configure(bg="#f3f6f8")
+        root.configure(bg="#0b1017")
         style = ttk.Style(root)
         style.theme_use("clam")
-        style.configure("TFrame", background="#f3f6f8")
+        style.configure("TFrame", background="#0b1017")
         style.configure(
-            "TLabel", background="#f3f6f8", foreground="#172f43", font=("Helvetica", 12)
+            "TLabel", background="#0b1017", foreground="#e5edf6", font=("Helvetica", 11)
         )
-        style.configure("TButton", padding=10, background="#eaf2f1", foreground="#172f43")
-        style.configure("TNotebook", background="#f3f6f8")
+        style.configure("TButton", padding=7, background="#18322f", foreground="#e5edf6")
+        style.configure("TNotebook", background="#0b1017")
         style.configure(
-            "TNotebook.Tab", padding=(20, 12), background="#ffffff", foreground="#172f43"
+            "TNotebook.Tab", padding=(14, 9), background="#121a25", foreground="#e5edf6"
         )
         style.configure(
             "Treeview",
-            background="#ffffff",
-            foreground="#172f43",
-            fieldbackground="#ffffff",
-            rowheight=32,
+            background="#121a25",
+            foreground="#e5edf6",
+            fieldbackground="#121a25",
+            rowheight=27,
             borderwidth=0,
         )
         style.configure(
-            "Treeview.Heading", background="#edf3f5", foreground="#526779", font=("Helvetica", 11)
+            "Treeview.Heading", background="#141e2b", foreground="#9aabbe", font=("Helvetica", 11)
         )
         style.map(
             "TNotebook.Tab",
-            background=[("selected", "#e5f0ee")],
-            foreground=[("selected", "#087f75")],
+            background=[("selected", "#18322f")],
+            foreground=[("selected", "#27c5a1")],
         )
         body = ttk.Frame(root)
         body.pack(fill="both", expand=True)
-        rail = tk.Frame(body, bg="#142b40", width=210)
+        rail = tk.Frame(body, bg="#0e151f", width=210)
         rail.pack(side="left", fill="y")
         rail.pack_propagate(False)
-        mark = tk.Canvas(rail, width=52, height=52, bg="#142b40", highlightthickness=0)
+        mark = tk.Canvas(rail, width=52, height=52, bg="#0e151f", highlightthickness=0)
         mark.pack(anchor="w", padx=20, pady=(26, 6))
         assets = Path(getattr(sys, "_MEIPASS", Path(__file__).parents[3] / "brand"))
         self.brand_image = tk.PhotoImage(file=str(assets / "pocketalpha-symbol.png")).subsample(20)
         mark.create_image(26, 26, image=self.brand_image)
         tk.Label(
-            rail, text="PocketAlpha", font=("Helvetica", 20, "bold"), fg="#ffffff", bg="#142b40"
+            rail, text="PocketAlpha", font=("Helvetica", 20, "bold"), fg="#121a25", bg="#0e151f"
         ).pack(anchor="w", padx=20)
         tk.Label(
-            rail, text="INVESTMENT WORKSPACE", font=("Helvetica", 8), fg="#b0c5d2", bg="#142b40"
+            rail, text="INVESTMENT WORKSPACE", font=("Helvetica", 8), fg="#b0c5d2", bg="#0e151f"
         ).pack(anchor="w", padx=20, pady=(5, 28))
         for label, index in [
             ("Markets & analysis", 0),
@@ -263,15 +263,16 @@ class Application:
             ("Prediction journal", 2),
             ("Backup & settings", 3),
             ("Institutional investors", 4),
+            ("Market Intelligence", 5),
         ]:
             tk.Button(
                 rail,
                 text=label,
                 anchor="w",
                 fg="#dce6ed",
-                bg="#142b40",
-                activebackground="#25475c",
-                activeforeground="#ffffff",
+                bg="#0e151f",
+                activebackground="#18322f",
+                activeforeground="#121a25",
                 relief="flat",
                 padx=20,
                 pady=12,
@@ -282,16 +283,16 @@ class Application:
             text="PRIVATE · PAPER ONLY\nNo real-money execution",
             font=("Helvetica", 10),
             fg="#b0c5d2",
-            bg="#142b40",
+            bg="#0e151f",
             justify="left",
         ).pack(side="bottom", anchor="w", padx=20, pady=24)
         shell = ttk.Frame(body, padding=24)
         shell.pack(side="left", fill="both", expand=True)
         ttk.Label(
             shell,
-            text="Your investment workspace",
+            text="Market Intelligence / PocketAlpha",
             font=("Helvetica", 23, "bold"),
-            foreground="#087f75",
+            foreground="#27c5a1",
         ).pack(anchor="w")
         ttk.Label(
             shell,
@@ -302,6 +303,7 @@ class Application:
         ).pack(anchor="w", pady=(5, 15))
         toolbar = ttk.Frame(shell)
         toolbar.pack(fill="x")
+        ttk.Label(toolbar, text="PAPER input / EUR").pack(side="left", padx=5)
         self.market = tk.StringVar(value="BTC-EUR")
         ttk.Combobox(
             toolbar,
@@ -339,9 +341,15 @@ class Application:
         self.institutional_view = InstitutionalView(
             institutional, self.c.store.path.parent, self.action
         )
+        from pocket_alpha.desktop.market_view import MarketView
+
+        terminal = ttk.Frame(self.tabs, padding=10)
+        self.tabs.add(terminal, text="Market Intelligence")
+        self.market_view = MarketView(terminal)
+        self.tabs.tk.call(str(self.tabs), "select", 5)
         self.institutional_page = str(institutional)
         self.tabs.bind("<<NotebookTabChanged>>", self.on_tab_changed)
-        self.chart = tk.Canvas(analyze, bg="#ffffff", highlightthickness=0, height=430)
+        self.chart = tk.Canvas(analyze, bg="#121a25", highlightthickness=0, height=430)
         self.chart.pack(fill="both", expand=True)
         self.data_label = tk.StringVar(value="No market observations downloaded")
         ttk.Label(analyze, textvariable=self.data_label, wraplength=1200).pack(fill="x", pady=10)
@@ -396,9 +404,9 @@ class Application:
         ).pack(fill="x", pady=15)
         self.journal = tk.Text(
             history,
-            bg="#ffffff",
-            fg="#172f43",
-            insertbackground="#172f43",
+            bg="#121a25",
+            fg="#e5edf6",
+            insertbackground="#e5edf6",
             wrap="word",
             font=("Menlo", 11),
         )
@@ -557,7 +565,7 @@ class Application:
 
         for i, b in enumerate(bars):
             x = 15 + (i + 0.5) * step
-            color = "#087f75" if float(str(b["close"])) >= float(str(b["open"])) else "#b6404f"
+            color = "#27c5a1" if float(str(b["close"])) >= float(str(b["open"])) else "#ed6a7c"
             canvas.create_line(x, y(b["high"]), x, y(b["low"]), fill=color)
             canvas.create_rectangle(
                 x - step * 0.30,
@@ -567,8 +575,8 @@ class Application:
                 fill=color,
                 outline=color,
             )
-        canvas.create_text(width - 75, 25, text=f"{high:.5g}", fill="#526779", anchor="w")
-        canvas.create_text(width - 75, height - 40, text=f"{low:.5g}", fill="#526779", anchor="w")
+        canvas.create_text(width - 75, 25, text=f"{high:.5g}", fill="#9aabbe", anchor="w")
+        canvas.create_text(width - 75, height - 40, text=f"{low:.5g}", fill="#9aabbe", anchor="w")
 
     def export(self) -> None:
         if not self.c.namespace:
@@ -618,11 +626,34 @@ def main() -> None:
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--diagnose", action="store_true")
     parser.add_argument("--check-public-feed", action="store_true")
+    parser.add_argument("--check-observations", action="store_true")
     parser.add_argument("--data-dir", type=Path)
     args = parser.parse_args()
     from pocket_alpha.desktop.tls import configure_bundled_tls
 
     tls_origin = configure_bundled_tls()
+    if args.check_observations:
+        from pocket_alpha.portable.market_observations import VENUES, Observations
+
+        observer = Observations()
+        checks = []
+        for venue, quote in VENUES.items():
+            value = observer.run("snapshot", venue, f"BTC-{quote}", "1h")
+            checks.append(
+                dict(
+                    venue=venue,
+                    errors=value["errors"],
+                    valid_book=value.get("book") is not None,
+                    valid_stats=value.get("stats") is not None,
+                )
+            )
+        for action in ("reference", "news"):
+            value = observer.run(action, "coinbase", "BTC-EUR", "1h")
+            checks.append(dict(source=action, errors=value["errors"]))
+        print(json.dumps(dict(checks=checks, tls_origin=tls_origin, real_money_enabled=False)))
+        if any(check["errors"] for check in checks):
+            raise SystemExit(1)
+        return
     if args.check_public_feed:
         bars = PublicMarkets().candles("BTC-EUR")
         print(
@@ -672,26 +703,26 @@ def main() -> None:
         location = args.data_dir or Path.home() / "Library/Application Support/PocketAlpha"
         root.title("PocketAlpha — opening secure workspace")
         root.geometry("800x450")
-        root.configure(bg="#f3f6f8")
-        waiting = tk.Frame(root, bg="#f3f6f8", padx=48, pady=48)
+        root.configure(bg="#0b1017")
+        waiting = tk.Frame(root, bg="#0b1017", padx=48, pady=48)
         waiting.pack(fill="both", expand=True)
         tk.Label(
-            waiting, text="PocketAlpha", font=("Helvetica", 26, "bold"), bg="#f3f6f8", fg="#142b40"
+            waiting, text="PocketAlpha", font=("Helvetica", 26, "bold"), bg="#0b1017", fg="#0e151f"
         ).pack(anchor="w")
         tk.Label(
             waiting,
             text="Opening your secure investment workspace…",
             font=("Helvetica", 14),
-            bg="#f3f6f8",
-            fg="#526779",
+            bg="#0b1017",
+            fg="#9aabbe",
         ).pack(anchor="w", pady=24)
         tk.Label(
             waiting,
             text="Unlock your login keychain and approve the macOS authorization request.\n"
             "Existing journals and encryption keys are preserved.",
             justify="left",
-            bg="#f3f6f8",
-            fg="#526779",
+            bg="#0b1017",
+            fg="#9aabbe",
         ).pack(anchor="w")
         loader = ThreadPoolExecutor(max_workers=1)
         future = loader.submit(DesktopStore, location)

@@ -106,7 +106,7 @@ class InstitutionalView:
         changes = ttk.Frame(settings, padding=10)
         settings.add(changes, text="Reported quantity changes")
         self.changes = tk.Text(
-            changes, height=7, wrap="word", font=("Helvetica", 11), bg="#ffffff", fg="#172f43"
+            changes, height=7, wrap="word", font=("Helvetica", 11), bg="#121a25", fg="#e5edf6"
         )
         self.changes.pack(fill="both", expand=True)
         ttk.Label(

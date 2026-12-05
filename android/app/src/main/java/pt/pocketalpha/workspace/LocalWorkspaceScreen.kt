@@ -87,21 +87,27 @@ import pt.pocketalpha.feature.*
     val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() >= 840.dp }
     Surface(Modifier.fillMaxSize(), color = Base, contentColor = MaterialTheme.colorScheme.onBackground) {
     Row(Modifier.fillMaxSize()) {
-        if (wide) Surface(Modifier.width(212.dp).fillMaxHeight(), color = androidx.compose.ui.graphics.Color(0xFF142B40), contentColor=androidx.compose.ui.graphics.Color.White) { Column(Modifier.padding(16.dp)) {
+        if (wide) Surface(Modifier.width(212.dp).fillMaxHeight(), color = androidx.compose.ui.graphics.Color(0xFF0E151F), contentColor=androidx.compose.ui.graphics.Color.White) { Column(Modifier.padding(16.dp)) {
             PocketBrand()
-            Text("PRIVATE WORKSPACE · PAPER", color = androidx.compose.ui.graphics.Color(0xFFB4C7D5), modifier = Modifier.padding(vertical = 20.dp))
+            Text("PRIVATE / PAPER ONLY", style=MaterialTheme.typography.labelSmall, color = Muted, modifier = Modifier.padding(vertical = 16.dp))
             listOf("Overview", "Analyze", "Portfolio", "Institutions", "Paper Trading", "History", "Backup & Settings").forEach { item ->
-                NavigationDrawerItem(label = { Text(item) }, selected = page == item, onClick = { page = item }, colors=NavigationDrawerItemDefaults.colors(selectedContainerColor=androidx.compose.ui.graphics.Color(0xFF244357),unselectedContainerColor=androidx.compose.ui.graphics.Color.Transparent,selectedTextColor=androidx.compose.ui.graphics.Color.White,unselectedTextColor=androidx.compose.ui.graphics.Color(0xFFC5D1DB)))
+                NavigationDrawerItem(modifier=Modifier.height(42.dp), shape=androidx.compose.foundation.shape.RoundedCornerShape(6.dp), label = { Text(item,style=MaterialTheme.typography.bodyMedium) }, selected = page == item, onClick = { page = item }, colors=NavigationDrawerItemDefaults.colors(selectedContainerColor=androidx.compose.ui.graphics.Color(0xFF18322F),unselectedContainerColor=androidx.compose.ui.graphics.Color.Transparent,selectedTextColor=androidx.compose.ui.graphics.Color.White,unselectedTextColor=androidx.compose.ui.graphics.Color(0xFFC5D1DB)))
             }
         } }
-        LazyVerticalGrid(columns = GridCells.Adaptive(440.dp), modifier = Modifier.weight(1f).fillMaxHeight().testTag("local-workspace-grid"), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            item(span = { GridItemSpan(maxLineSpan) }) { Column { Text(if(page == "Institutions") "Institutional investors" else if(page == "Portfolio") "Your investment portfolio" else "Investment workspace", style = MaterialTheme.typography.headlineMedium); Text("Local workspace", color=Muted); Text(androidx.compose.ui.res.stringResource(pt.pocketalpha.R.string.app_name), color = Accent); Note("Private tablet storage · no Pocket Alpha server · real-money execution disabled") } }
+        LazyVerticalGrid(columns = GridCells.Adaptive(440.dp), modifier = Modifier.weight(1f).fillMaxHeight().testTag("local-workspace-grid"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            item(key="workspace-header",span = { GridItemSpan(maxLineSpan) }) { Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {Text(if(page == "Institutions") "Institutional investors" else if(page == "Portfolio") "Your investment portfolio" else "Market overview", style = MaterialTheme.typography.titleLarge);if(wide) Text(androidx.compose.ui.res.stringResource(pt.pocketalpha.R.string.app_name),style=MaterialTheme.typography.labelSmall,color=Accent)}
+                Text("Local workspace",style=MaterialTheme.typography.bodySmall,color=Muted)
+                if(!wide) Text(androidx.compose.ui.res.stringResource(pt.pocketalpha.R.string.app_name),style=MaterialTheme.typography.labelSmall,color=Accent)
+                Text("Private tablet storage · no Pocket Alpha server · real-money execution disabled",style=MaterialTheme.typography.bodySmall,color=Muted)
+            } }
             if (!wide) item(span = { GridItemSpan(maxLineSpan) }) { androidx.compose.foundation.rememberScrollState().let { scroll -> Row(Modifier.fillMaxWidth().then(Modifier.horizontalScroll(scroll))) { listOf("Overview", "Analyze", "Portfolio", "Institutions", "Paper Trading", "History", "Backup & Settings").forEach { title -> TextButton(onClick = { page = title }) { Text(title) } } } } }
             if (busy || networkBusy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (lockedAccounts > 0) item { Note("$lockedAccounts experiments cannot be decrypted. They were preserved; restore a portable backup as a new experiment.", true) }
             error?.let { item { Note(it, true) } }
+            if (page == "Overview") item(key="market-observations",span = { GridItemSpan(maxLineSpan) }) { MarketObservationWorkspace() }
             if (page == "Institutions") item(span = { GridItemSpan(maxLineSpan) }) { InstitutionalWorkspace() }
-            if (page != "Institutions") item(span = { GridItemSpan(maxLineSpan) }) { PocketCard("Public market · $selected") {
+            if (page != "Institutions") item(span = { GridItemSpan(maxLineSpan) }) { PocketCard("Public market · $selected / PAPER input") {
                 Text(if (connected) "Provider response verified" else "Disconnected / cached observations only", color = if(connected) Accent else Amber)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     markets.filter { it.id in setOf("BTC-EUR", "ETH-EUR", selected) }.forEach { market -> OutlinedButton(onClick = { vm.select(market.id) }, enabled = !busy && !networkBusy && !session.active) { Text(market.id) } }

@@ -20,17 +20,17 @@ export function PriceChart({ candles, zones = NO_ZONES }: { candles: Candle[]; z
     if (!container.current) return;
     const chart = createChart(container.current, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "#ffffff" }, textColor: "#526779", fontSize: 12 },
-      grid: { vertLines: { color: "#edf1f4" }, horzLines: { color: "#edf1f4" } },
+      layout: { background: { type: ColorType.Solid, color: "#121a25" }, textColor: "#9aabbe", fontSize: 12 },
+      grid: { vertLines: { color: "#243243" }, horzLines: { color: "#243243" } },
       crosshair: { mode: CrosshairMode.Normal },
-      rightPriceScale: { borderColor: "#dce4e9" },
-      timeScale: { borderColor: "#dce4e9", timeVisible: true, secondsVisible: false },
+      rightPriceScale: { borderColor: "#283646" },
+      timeScale: { borderColor: "#283646", timeVisible: true, secondsVisible: false },
       localization: { locale: "pt-PT" },
     });
     chartRef.current = chart;
     const prices = chart.addSeries(CandlestickSeries, {
-      upColor: "#087f75", downColor: "#b6404f", borderVisible: false,
-      wickUpColor: "#087f75", wickDownColor: "#b6404f",
+      upColor: "#27c5a1", downColor: "#ed6a7c", borderVisible: false,
+      wickUpColor: "#27c5a1", wickDownColor: "#ed6a7c",
       priceFormat: { type: "custom", formatter: (price: number) =>
         price.toLocaleString("pt-PT", { maximumSignificantDigits: 10 }), minMove: 0.00000001 },
     });
@@ -45,17 +45,17 @@ export function PriceChart({ candles, zones = NO_ZONES }: { candles: Candle[]; z
     })));
     volume.setData(candles.map(c => ({
       time: Date.parse(c.open_time) / 1000 as UTCTimestamp, value: Number(c.volume),
-      color: Number(c.close) >= Number(c.open) ? "#99c9be" : "#d8a1a7",
+      color: Number(c.close) >= Number(c.open) ? "#23705c" : "#703748",
     })));
     for (const zone of zones) {
       const times = zoneTimes(zone, candles);
       if (!times) continue;
       const support = zone.role === "SUPPORT";
-      const color = support ? "#087f75" : "#b6404f";
+      const color = support ? "#27c5a1" : "#ed6a7c";
       const band = chart.addSeries(BaselineSeries, {
         baseValue: { type: "price", price: Number(zone.lower) },
-        topLineColor: color, topFillColor1: support ? "#087f7522" : "#b6404f22",
-        topFillColor2: support ? "#087f7522" : "#b6404f22",
+        topLineColor: color, topFillColor1: support ? "#27c5a122" : "#ed6a7c22",
+        topFillColor2: support ? "#27c5a122" : "#ed6a7c22",
         bottomLineColor: color, bottomFillColor1: "transparent", bottomFillColor2: "transparent",
         baseLineVisible: false, priceLineVisible: false, lastValueVisible: false,
         crosshairMarkerVisible: false, lineWidth: 1, autoscaleInfoProvider: () => null,
