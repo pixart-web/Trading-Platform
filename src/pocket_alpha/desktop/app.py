@@ -617,8 +617,27 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--diagnose", action="store_true")
+    parser.add_argument("--check-public-feed", action="store_true")
     parser.add_argument("--data-dir", type=Path)
     args = parser.parse_args()
+    from pocket_alpha.desktop.tls import configure_bundled_tls
+
+    tls_origin = configure_bundled_tls()
+    if args.check_public_feed:
+        bars = PublicMarkets().candles("BTC-EUR")
+        print(
+            json.dumps(
+                dict(
+                    source="coinbase-exchange-public",
+                    bars=len(bars),
+                    last_close=bars[-1]["close_time"],
+                    received_at=bars[-1]["received_at"],
+                    tls_origin=tls_origin,
+                    real_money_enabled=False,
+                )
+            )
+        )
+        return
     if args.diagnose:
         import platform
 
@@ -636,6 +655,7 @@ def main() -> None:
                     model=MODEL_VERSION,
                     frozen=bool(getattr(sys, "frozen", False)),
                     real_money_enabled=False,
+                    tls_origin=tls_origin,
                 )
             )
         )

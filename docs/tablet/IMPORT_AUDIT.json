@@ -1,12 +1,13 @@
 {
   "baseline": "c3b843f",
   "method": "AST import statements; conservative includes TYPE_CHECKING and optional imports; no runtime or Android compatibility proof",
-  "module_count": 190,
+  "module_count": 191,
   "external_roots": {
     "argparse": 7,
     "base64": 4,
     "bisect": 1,
     "calendar": 1,
+    "certifi": 1,
     "collections": 22,
     "concurrent": 1,
     "contextlib": 4,
@@ -28,8 +29,8 @@
     "json": 50,
     "logging": 4,
     "math": 1,
-    "os": 4,
-    "pathlib": 15,
+    "os": 5,
+    "pathlib": 16,
     "platform": 3,
     "pydantic": 55,
     "pydantic_settings": 3,
@@ -39,8 +40,9 @@
     "secrets": 2,
     "sqlalchemy": 89,
     "sqlite3": 5,
+    "ssl": 1,
     "subprocess": 2,
-    "sys": 4,
+    "sys": 5,
     "tempfile": 1,
     "threading": 2,
     "time": 5,
@@ -1113,14 +1115,14 @@
     "pocket_alpha.desktop.app": {
       "path": "src/pocket_alpha/desktop/app.py",
       "sha256_words": [
-        3692331767,
-        394882548,
-        4020180983,
-        3017148110,
-        315254730,
-        4216669373,
-        1876497072,
-        1026561281
+        1143777509,
+        1217042812,
+        3633576886,
+        4003765092,
+        3176150765,
+        2714787000,
+        2122103814,
+        1042290003
       ],
       "imports": [
         "argparse",
@@ -1138,6 +1140,7 @@
         "pocket_alpha.desktop.institutional_view",
         "pocket_alpha.desktop.public",
         "pocket_alpha.desktop.storage",
+        "pocket_alpha.desktop.tls",
         "pocket_alpha.paper_trading.models",
         "pocket_alpha.portable.intelligence",
         "pydantic",
@@ -1281,6 +1284,26 @@
         "sys",
         "typing",
         "uuid"
+      ]
+    },
+    "pocket_alpha.desktop.tls": {
+      "path": "src/pocket_alpha/desktop/tls.py",
+      "sha256_words": [
+        1014420663,
+        4274100379,
+        1364885662,
+        3694684880,
+        136056365,
+        1136622620,
+        3901456941,
+        230447142
+      ],
+      "imports": [
+        "certifi",
+        "os",
+        "pathlib",
+        "ssl",
+        "sys"
       ]
     },
     "pocket_alpha.directional": {
@@ -3252,14 +3275,14 @@
     "pocket_alpha.portable.institutions": {
       "path": "src/pocket_alpha/portable/institutions.py",
       "sha256_words": [
-        1692140943,
-        3994964860,
-        3806995379,
-        949827187,
-        2711440579,
-        1484166953,
-        1193850934,
-        145945070
+        1771470371,
+        955231304,
+        2537922647,
+        4207949214,
+        3826786,
+        639348631,
+        1639927999,
+        1418716496
       ],
       "imports": [
         "datetime",

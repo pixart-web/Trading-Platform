@@ -13,9 +13,9 @@ class InstitutionalUiAndroidTest {
         compose.waitUntil(15000) { compose.onAllNodesWithText("Institutions").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Institutions",useUnmergedTree=true).performClick()
         compose.waitUntil(15000) { compose.onAllNodes(hasText("Follow manager") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Follow manager").performClick()
+        compose.onNodeWithText("Follow manager").performScrollTo().performClick()
         compose.waitUntil(15000) { compose.onAllNodes(hasText("Following · Unfollow") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Following · Unfollow").performClick()
+        compose.onNodeWithText("Following · Unfollow").performScrollTo().performClick()
         compose.waitUntil(15000) { compose.onAllNodes(hasText("Follow manager") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         compose.activity.runOnUiThread { compose.activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
         compose.waitForIdle()

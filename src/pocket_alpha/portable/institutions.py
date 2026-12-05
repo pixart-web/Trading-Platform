@@ -72,7 +72,9 @@ def xml_records(text: str) -> list[dict[str, str]]:
         if value:
             key = "/".join(stack + [tag])
             if key in current:
-                raise ValueError("Ambiguous duplicate XML field")
+                # Legal cover pages repeat other-manager blocks. Preserve occurrences;
+                # field() still rejects duplicates of a scalar required by our contract.
+                key = f"occurrence{count}::{key}"
             current[key] = value
         if tag == "infoTable":
             records.append(current)

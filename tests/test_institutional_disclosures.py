@@ -218,3 +218,81 @@ def test_quantity_comparison_is_not_a_trade_and_identical_receipts_are_idempoten
     assert store.state("123")["history"][0]["received_at"] == "2026-12-04T10:00:00+00:00"
     with pytest.raises(ValueError, match="Conflicting"):
         store.save(sample())
+
+
+@pytest.mark.parametrize("additive_amendment", [False, True])
+def test_sec_index_protocol_and_amendment_gate_with_synthetic_transport(
+    additive_amendment: bool,
+) -> None:
+    class SyntheticSec(SecDisclosures):
+        def __init__(self) -> None:
+            super().__init__("Synthetic protocol qualification test@example.invalid")
+            self.calls: list[str] = []
+
+        def get(self, url: str) -> bytes:
+            self.calls.append(url)
+            if url.endswith(".json") and "/submissions/" in url:
+                return json.dumps(
+                    {
+                        "cik": "0000000123",
+                        "filings": {
+                            "recent": {
+                                "form": ["10-Q", "13F-HR/A" if additive_amendment else "13F-HR"],
+                                "accessionNumber": ["0000000123-26-000000", "0000000123-26-000001"],
+                                "filingDate": ["2026-10-01", "2026-11-15"],
+                                "primaryDocument": [
+                                    "quarter.xml",
+                                    "xslForm13F_X02/primary_doc.xml",
+                                ],
+                            }
+                        },
+                    }
+                ).encode()
+            if url.endswith("index.json"):
+                return json.dumps(
+                    {
+                        "directory": {
+                            "item": [
+                                {"name": "primary_doc.xml"},
+                                {"name": "holdings.xml"},
+                                {"name": "../forbidden.xml"},
+                            ]
+                        }
+                    }
+                ).encode()
+            if url.endswith("primary_doc.xml"):
+                return (
+                    COVER.replace("13F-HR", "13F-HR/A") if additive_amendment else COVER
+                ).encode()
+            assert url.endswith("holdings.xml")
+            return TABLE.encode()
+
+    feed = SyntheticSec()
+    if additive_amendment:
+        with pytest.raises(ValueError, match="Additive amendments"):
+            feed.latest("123")
+    else:
+        report = feed.latest("123")
+        assert report["reported_value_usd"] == "3000"
+        assert report["manager"] == "SYNTHETIC QUALIFICATION MANAGER"
+        assert report["cover_sha256"] and report["holdings_sha256"]
+    assert len(feed.calls) == 4
+    assert all(
+        url.startswith(("https://data.sec.gov/", "https://www.sec.gov/")) for url in feed.calls
+    )
+    assert not any("forbidden" in url for url in feed.calls)
+
+
+def test_legal_other_manager_lists_do_not_make_cover_ambiguous() -> None:
+    other = (
+        "<otherManagersInfo><otherManager><cik>124</cik><name>Fixture A</name></otherManager>"
+        "<otherManager><cik>125</cik><name>Fixture B</name></otherManager></otherManagersInfo>"
+    )
+    cover = COVER.replace("</formData>", other + "</formData>")
+    report = sample(cover_xml=cover)
+    assert report["manager"] == "SYNTHETIC QUALIFICATION MANAGER"
+    assert report["reported_value_usd"] == "3000"
+    # Two filer identities, unlike a legal list of other managers, remain forbidden.
+    duplicate = COVER.replace("<cik>123</cik>", "<cik>123</cik><cik>124</cik>")
+    with pytest.raises(ValueError, match="ambiguous XML field"):
+        sample(cover_xml=duplicate)

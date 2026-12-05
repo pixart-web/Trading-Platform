@@ -30,9 +30,9 @@ volume and all existing financial storage. No deployment or production volume mu
 
 ## Checks observed locally
 
-- ruff check ., ruff format --check ., mypy .: passed; mypy292 source files.
-- Full pytest after new comparison/idempotency test:1124 passed,233 skipped,2 deprecation warnings
-  in29.42s. Integration cases require PostgreSQL/Redis; CI must report them separately.
+- ruff check ., ruff format --check ., mypy .: passed; mypy294 source files.
+- Final full pytest including XML manager-list and bundled-TLS regressions:1130 passed,233 skipped,
+  2 deprecation warnings in20.88s. Integration cases require PostgreSQL/Redis; CI must report them separately.
 - Frontend lint/typecheck and74 unit tests passed. Production build passed. Existing21 browser
   regressions plus2 new institutional flows passed (23 total): follow/import/provenance/reload/
   responsive table and honest source failure. Synthetic browser fixtures are labelled and do
@@ -62,8 +62,29 @@ API36 r02 metadata and Build Tools36.0.0 from official distributions; build-tool
 199ae0047ee61e842f8ee0c6d3918e44fb9a1f83 matches the official repository metadata. Full platform archive SHA1 2c1a80dd4d9f7d0e6dd336ec603d9b5c55a6f576
 also matches Google metadata. After complete restoration, Gradle unit/lint/debug/test-APK passed
 again in9s. The final bridge + user-interface follow/unfollow tests passed2/2 on ARM64 API36.
-The full Python suite again passed1124 with233 skips in24.00s. Failed dependency attempts are not
+The compact1080x2400 institutional UI also passed after scrolling the tested controls into view;
+assertions and timeouts were preserved. The final Python suite passed1130 with233 skips in20.88s. Failed dependency attempts are not
 labelled ready. The original source/native build and actual-device checks above remain genuine.
+
+Real cover documents can contain repeated other-manager records. The bounded XML parser now
+preserves those records while still rejecting ambiguous required filer fields; regression cases
+cover both. Synthetic SEC-index transport cases cover selection and reject additive amendments.
+
+The first CI run (29cf96b,47498569299) passed frontend,security,containers,Android build,macOS,
+Android local-engine and backend (1356 passed,1 skipped,87% coverage). Its device job exposed an
+offscreen test action on the compact viewport; the corrected scroll-first test passed locally.
+Final-source CI and downloadable installer hashes are recorded in the release qualification files.
+
+The frozen macOS host now initializes verified HTTPS from its bundled certifi trust roots, so it
+does not depend on the build machine's Homebrew certificate path. Explicit operator trust settings
+are preserved; missing/invalid trust roots fail closed. Offline tests verify certificate and hostname
+checking. CI runs the packaged diagnostic with external certificate directories absent. The optional
+--check-public-feed diagnostic reads actual public Coinbase bars without creating an account/order.
+
+Local rebuilt frozen app --check-public-feed passed with PYTHONPATH/PYTHONHOME/SSL_CERT_FILE unset,
+SSL_CERT_DIR pointing to an absent directory and PATH=/usr/bin:/bin:240 actual BTC-EUR H1 bars,
+last closed2026-12-05T08:00:00Z, received08:49:46Z, tls_origin=bundled-certifi, real money false.
+The packaged --smoke and DMG integrity verification also passed. No TLS verification was disabled.
 
 ## Financial / security coverage and assumptions
 
@@ -154,9 +175,12 @@ and physical/endurance qualification; then cash-flow performance and licensed fu
 - `src/pocket_alpha/config.py`
 - `src/pocket_alpha/desktop/app.py`
 - `src/pocket_alpha/desktop/institutional_view.py`
+- `src/pocket_alpha/desktop/tls.py`
 - `src/pocket_alpha/institutions/__init__.py`
 - `src/pocket_alpha/institutions/api.py`
 - `src/pocket_alpha/main.py`
 - `src/pocket_alpha/portable/institutional_feed.py`
 - `src/pocket_alpha/portable/institutions.py`
 - `tests/test_institutional_disclosures.py`
+- `tests/test_desktop_tls.py`
+- `pyproject.toml`

@@ -422,11 +422,12 @@ jobs:
           python -m pip install -r requirements.lock -r desktop/requirements.lock
           python -m pip install --no-deps -e .
       - name: Verify fifty-euro research PAPER and encrypted recovery
-        run: python -m pytest tests/test_desktop_paper.py tests/test_portable_intelligence.py tests/test_institutional_disclosures.py -q
+        run: python -m pytest tests/test_desktop_paper.py tests/test_portable_intelligence.py tests/test_institutional_disclosures.py tests/test_desktop_tls.py -q
       - name: Build native bundle and disk image
         run: python desktop/build_macos.py
       - name: Run packaged application without developer Python
         run: |
+          env -u PYTHONPATH -u PYTHONHOME -u SSL_CERT_FILE SSL_CERT_DIR=/tmp/pocketalpha-absent-certs PATH=/usr/bin:/bin 'dist/macos/Pocket Alpha PAPER.app/Contents/MacOS/Pocket Alpha PAPER' --diagnose
           env -u PYTHONPATH -u PYTHONHOME PATH=/usr/bin:/bin 'dist/macos/Pocket Alpha PAPER.app/Contents/MacOS/Pocket Alpha PAPER' --smoke
           hdiutil verify dist/PocketAlpha-Investment-0.3-*.dmg
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
