@@ -14,7 +14,10 @@ COPY --from=dependencies /opt/venv /opt/venv
 COPY --chown=10001:10001 src ./src
 COPY --chown=10001:10001 alembic.ini ./
 COPY --chown=10001:10001 migrations ./migrations
-RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin pocket
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin pocket \
+    && mkdir -p /app/.private/institutions \
+    && chown -R 10001:10001 /app/.private \
+    && chmod 700 /app/.private /app/.private/institutions
 USER 10001:10001
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=4s --start-period=15s --retries=4 \

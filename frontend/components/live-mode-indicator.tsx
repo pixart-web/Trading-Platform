@@ -15,7 +15,7 @@ export function LiveModeIndicator() {
   const dangerous = mode === "LIVE_ACTIVE" || mode === "LIVE_ARMED";
   return <Link className={`research-mode operational-mode ${dangerous ? "operational-live" : ""}`}
     href="/live-trading" aria-label={`Modo operacional: ${mode}`}>
-    <i className={`status-dot ${dangerous ? "status-dot-danger" : "status-dot-safe"}`} />
+    <i className={`status-dot ${dangerous ? "status-dot-danger" : control ? "status-dot-safe" : "status-dot-neutral"}`} />
     <strong>{mode}</strong>
     <span>{control?.broker ?? "NO BROKER"}</span>
     <span>{control?.account_identity_hash ? `${control.account_identity_hash.slice(0, 6)}…` : "NO ACCOUNT"}</span>

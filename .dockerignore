@@ -12,3 +12,10 @@ frontend/.next
 docs/android/screenshots
 
 .private
+
+# Generated installers and build outputs are not application sources.
+build
+dist
+frontend/output
+frontend/test-results
+frontend/playwright-report

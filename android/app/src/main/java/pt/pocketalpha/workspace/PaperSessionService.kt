@@ -34,7 +34,7 @@ import pt.pocketalpha.local.*
         val manualMonitor = intent.getStringExtra("mode") == "MANUAL_MONITOR"
         val permittedOrder = intent.getStringExtra("order")
         val pauseIntent = PendingIntent.getService(this,0,Intent(this,javaClass).setAction("PAUSE"),PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        startForeground(29,Notification.Builder(this,"paper").setSmallIcon(pt.pocketalpha.R.drawable.ic_launcher)
+        startForeground(29,Notification.Builder(this,"paper").setSmallIcon(pt.pocketalpha.R.drawable.ic_notification)
             .setContentTitle("Pocket Alpha · experimental PAPER")
             .setContentText("Virtual money only · public H1 analysis · tap Pause to suspend")
             .addAction(Notification.Action.Builder(null,"Pause",pauseIntent).build()).setOngoing(true).build())

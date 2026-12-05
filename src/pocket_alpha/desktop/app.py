@@ -9,6 +9,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from decimal import ROUND_HALF_EVEN, Context, localcontext
+from functools import partial
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from typing import Any
@@ -209,28 +210,88 @@ class Application:
         self.c = controller
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.busy = False
-        root.title("Pocket Alpha — PAPER 0.2 Experimental")
-        root.geometry("1360x900")
-        root.minsize(1000, 700)
-        root.configure(bg="#061018")
+        root.title("PocketAlpha — Investment Preview 0.3")
+        root.geometry("1520x980")
+        root.minsize(1100, 800)
+        root.configure(bg="#f3f6f8")
         style = ttk.Style(root)
         style.theme_use("clam")
-        style.configure("TFrame", background="#061018")
+        style.configure("TFrame", background="#f3f6f8")
         style.configure(
-            "TLabel", background="#061018", foreground="#dce6ed", font=("Helvetica", 12)
+            "TLabel", background="#f3f6f8", foreground="#172f43", font=("Helvetica", 12)
         )
-        style.configure("TButton", padding=10, background="#102c3d", foreground="#dce6ed")
-        style.configure("TNotebook", background="#061018")
+        style.configure("TButton", padding=10, background="#eaf2f1", foreground="#172f43")
+        style.configure("TNotebook", background="#f3f6f8")
         style.configure(
-            "TNotebook.Tab", padding=(20, 12), background="#0e2634", foreground="#dce6ed"
+            "TNotebook.Tab", padding=(20, 12), background="#ffffff", foreground="#172f43"
         )
-        shell = ttk.Frame(root, padding=20)
-        shell.pack(fill="both", expand=True)
+        style.configure(
+            "Treeview",
+            background="#ffffff",
+            foreground="#172f43",
+            fieldbackground="#ffffff",
+            rowheight=32,
+            borderwidth=0,
+        )
+        style.configure(
+            "Treeview.Heading", background="#edf3f5", foreground="#526779", font=("Helvetica", 11)
+        )
+        style.map(
+            "TNotebook.Tab",
+            background=[("selected", "#e5f0ee")],
+            foreground=[("selected", "#087f75")],
+        )
+        body = ttk.Frame(root)
+        body.pack(fill="both", expand=True)
+        rail = tk.Frame(body, bg="#142b40", width=210)
+        rail.pack(side="left", fill="y")
+        rail.pack_propagate(False)
+        mark = tk.Canvas(rail, width=52, height=52, bg="#142b40", highlightthickness=0)
+        mark.pack(anchor="w", padx=20, pady=(26, 6))
+        assets = Path(getattr(sys, "_MEIPASS", Path(__file__).parents[3] / "brand"))
+        self.brand_image = tk.PhotoImage(file=str(assets / "pocketalpha-symbol.png")).subsample(20)
+        mark.create_image(26, 26, image=self.brand_image)
+        tk.Label(
+            rail, text="PocketAlpha", font=("Helvetica", 20, "bold"), fg="#ffffff", bg="#142b40"
+        ).pack(anchor="w", padx=20)
+        tk.Label(
+            rail, text="INVESTMENT WORKSPACE", font=("Helvetica", 8), fg="#b0c5d2", bg="#142b40"
+        ).pack(anchor="w", padx=20, pady=(5, 28))
+        for label, index in [
+            ("Markets & analysis", 0),
+            ("Portfolio / PAPER", 1),
+            ("Prediction journal", 2),
+            ("Backup & settings", 3),
+            ("Institutional investors", 4),
+        ]:
+            tk.Button(
+                rail,
+                text=label,
+                anchor="w",
+                fg="#dce6ed",
+                bg="#142b40",
+                activebackground="#25475c",
+                activeforeground="#ffffff",
+                relief="flat",
+                padx=20,
+                pady=12,
+                command=partial(self.select_tab, index),
+            ).pack(fill="x", pady=2)
+        tk.Label(
+            rail,
+            text="PRIVATE · PAPER ONLY\nNo real-money execution",
+            font=("Helvetica", 10),
+            fg="#b0c5d2",
+            bg="#142b40",
+            justify="left",
+        ).pack(side="bottom", anchor="w", padx=20, pady=24)
+        shell = ttk.Frame(body, padding=24)
+        shell.pack(side="left", fill="both", expand=True)
         ttk.Label(
             shell,
-            text="POCKET ALPHA · local PAPER research",
+            text="Your investment workspace",
             font=("Helvetica", 23, "bold"),
-            foreground="#17d5ab",
+            foreground="#087f75",
         ).pack(anchor="w")
         ttk.Label(
             shell,
@@ -266,12 +327,21 @@ class Application:
         settings = ttk.Frame(self.tabs, padding=12)
         for frame, title in [
             (analyze, "Analyze"),
-            (paper, "Portfolio / Autopilot"),
+            (paper, "Portfolio / PAPER"),
             (history, "Prediction / Trading Journal"),
             (settings, "Backup / Diagnostics"),
         ]:
             self.tabs.add(frame, text=title)
-        self.chart = tk.Canvas(analyze, bg="#091924", highlightthickness=0, height=430)
+        from pocket_alpha.desktop.institutional_view import InstitutionalView
+
+        institutional = ttk.Frame(self.tabs, padding=6)
+        self.tabs.add(institutional, text="Institutional investors")
+        self.institutional_view = InstitutionalView(
+            institutional, self.c.store.path.parent, self.action
+        )
+        self.institutional_page = str(institutional)
+        self.tabs.bind("<<NotebookTabChanged>>", self.on_tab_changed)
+        self.chart = tk.Canvas(analyze, bg="#ffffff", highlightthickness=0, height=430)
         self.chart.pack(fill="both", expand=True)
         self.data_label = tk.StringVar(value="No market observations downloaded")
         ttk.Label(analyze, textvariable=self.data_label, wraplength=1200).pack(fill="x", pady=10)
@@ -326,9 +396,9 @@ class Application:
         ).pack(fill="x", pady=15)
         self.journal = tk.Text(
             history,
-            bg="#091924",
-            fg="#dce6ed",
-            insertbackground="#dce6ed",
+            bg="#ffffff",
+            fg="#172f43",
+            insertbackground="#172f43",
             wrap="word",
             font=("Menlo", 11),
         )
@@ -352,6 +422,14 @@ class Application:
         self.root.protocol("WM_DELETE_WINDOW", self.close)
         self.update()
         self.root.after(60000, self.tick)
+
+    def select_tab(self, index: int) -> None:
+        self.tabs.tk.call(str(self.tabs), "select", index)
+
+    def on_tab_changed(self, event: Any = None) -> None:
+        if str(self.tabs.tk.call(str(self.tabs), "select")) == self.institutional_page:
+            if self.institutional_view.data is None and not self.busy:
+                self.institutional_view.open()
 
     def action(self, fn: Callable[[], Any]) -> None:
         if self.busy:
@@ -410,6 +488,7 @@ class Application:
         self.root.after(60000, self.tick)
 
     def update(self) -> None:
+        self.institutional_view.render()
         self.status.set(self.c.message)
         values = self.c.store.accounts()
         self.accounts["values"] = [label for _, label in values]
@@ -441,7 +520,20 @@ class Application:
             self.journal.configure(state="normal")
             self.journal.delete("1.0", "end")
             for decision in self.c.engine.decisions[-100:][::-1]:
-                self.journal.insert("end", json.dumps(decision, indent=2) + "\n\n")
+                proposal = decision.get("proposal") or {}
+                prediction = decision.get("forecast") or {}
+                action = proposal.get("action", decision.get("actual_direction", "NO_TRADE"))
+                reason = proposal.get("reason", decision.get("reason", "Separate outcome"))
+                self.journal.insert(
+                    "end",
+                    f"{decision.get('at', '—')} · {decision.get('kind', 'DECISION')}\n"
+                    f"Decision: {action}\n"
+                    f"Reason: {reason}\n"
+                    f"State: {decision.get('status', 'OBSERVED')} · "
+                    f"Expected return: {prediction.get('expected_return', 'Unavailable')}\n"
+                    f"Model: {prediction.get('model_version', 'See original forecast')} · "
+                    "uncalibrated research\n\n",
+                )
             for fill in state.fills[-100:]:
                 self.journal.insert("end", fill.model_dump_json() + "\n")
             self.journal.configure(state="disabled")
@@ -465,7 +557,7 @@ class Application:
 
         for i, b in enumerate(bars):
             x = 15 + (i + 0.5) * step
-            color = "#18cfa2" if float(str(b["close"])) >= float(str(b["open"])) else "#f45c77"
+            color = "#087f75" if float(str(b["close"])) >= float(str(b["open"])) else "#b6404f"
             canvas.create_line(x, y(b["high"]), x, y(b["low"]), fill=color)
             canvas.create_rectangle(
                 x - step * 0.30,
@@ -475,8 +567,8 @@ class Application:
                 fill=color,
                 outline=color,
             )
-        canvas.create_text(width - 75, 25, text=f"{high:.5g}", fill="#a5b7c8", anchor="w")
-        canvas.create_text(width - 75, height - 40, text=f"{low:.5g}", fill="#a5b7c8", anchor="w")
+        canvas.create_text(width - 75, 25, text=f"{high:.5g}", fill="#526779", anchor="w")
+        canvas.create_text(width - 75, height - 40, text=f"{low:.5g}", fill="#526779", anchor="w")
 
     def export(self) -> None:
         if not self.c.namespace:
@@ -553,21 +645,58 @@ def main() -> None:
         import tempfile
 
         store = DesktopStore(Path(tempfile.mkdtemp(prefix="pa-desktop-smoke-")), key=b"S" * 32)
+        Application(root, Controller(store))
+        root.title("PocketAlpha — automated smoke test, disposable data")
+        root.after(2500, root.destroy)
     else:
         location = args.data_dir or Path.home() / "Library/Application Support/PocketAlpha"
-        try:
-            store = DesktopStore(location)
-        except Exception as error:
-            messagebox.showerror("Pocket Alpha — secure storage unavailable", str(error))
+        root.title("PocketAlpha — opening secure workspace")
+        root.geometry("800x450")
+        root.configure(bg="#f3f6f8")
+        waiting = tk.Frame(root, bg="#f3f6f8", padx=48, pady=48)
+        waiting.pack(fill="both", expand=True)
+        tk.Label(
+            waiting, text="PocketAlpha", font=("Helvetica", 26, "bold"), bg="#f3f6f8", fg="#142b40"
+        ).pack(anchor="w")
+        tk.Label(
+            waiting,
+            text="Opening your secure investment workspace…",
+            font=("Helvetica", 14),
+            bg="#f3f6f8",
+            fg="#526779",
+        ).pack(anchor="w", pady=24)
+        tk.Label(
+            waiting,
+            text="Unlock your login keychain and approve the macOS authorization request.\n"
+            "Existing journals and encryption keys are preserved.",
+            justify="left",
+            bg="#f3f6f8",
+            fg="#526779",
+        ).pack(anchor="w")
+        loader = ThreadPoolExecutor(max_workers=1)
+        future = loader.submit(DesktopStore, location)
+
+        def finish_startup() -> None:
+            if not future.done():
+                root.after(50, finish_startup)
+                return
+            loader.shutdown(wait=False)
+            try:
+                loaded = future.result()
+            except Exception as error:
+                messagebox.showerror("PocketAlpha — secure storage unavailable", str(error))
+                root.destroy()
+                return
+            waiting.destroy()
+            app = Application(root, Controller(loaded))
+            root.after(100, app.refresh)
+
+        def close_startup() -> None:
+            loader.shutdown(wait=False, cancel_futures=True)
             root.destroy()
-            return
-    app = Application(root, Controller(store))
-    if not args.smoke:
-        root.after(100, app.refresh)
-    if args.smoke:
-        root.title("Pocket Alpha — automated smoke test, disposable data")
-    if args.smoke:
-        root.after(2500, root.destroy)
+
+        root.protocol("WM_DELETE_WINDOW", close_startup)
+        root.after(50, finish_startup)
     root.mainloop()
 
 

@@ -163,6 +163,15 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:8000/health/ready | jq -e '.status == "ready"'
           curl --fail --silent --show-error --head http://127.0.0.1:3000/ | grep -i '^x-content-type-options: nosniff'
           docker compose exec -T api python -c "from pocket_alpha.config import Settings; s=Settings(); assert s.live_trading_enabled is False and s.derivative_execution_enabled is False"
+      - name: Verify institutional persistence across disposable API recreation
+        run: |
+          curl --fail --silent --show-error -H 'Content-Type: application/json' -d '{"action":"follow","cik":"123","name":"SYNTHETIC_CONTAINER_QUALIFICATION"}' http://127.0.0.1:8000/api/v1/institutions/workspace > "$RUNNER_TEMP/institutional-follow.json"
+          docker compose up -d --no-deps --force-recreate api
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/health/ready > /dev/null; then break; fi
+            sleep 1
+          done
+          docker compose exec -T api python -c 'from pocket_alpha.portable.institutions import InstitutionalStore; from pathlib import Path; s=InstitutionalStore(Path(".private/institutions/research-v1.sqlite")); assert s.state()["follows"] == [{"cik":"123","name":"SYNTHETIC_CONTAINER_QUALIFICATION"}]; assert s.path.stat().st_mode & 0o777 == 0o600; s.follow("123","SYNTHETIC_CONTAINER_QUALIFICATION",False)'
       - name: Verify disposable PostgreSQL backup and restore
         run: |
           docker compose exec -T db pg_dump -U pocket_alpha --format=custom pocket_alpha > /tmp/pocket-alpha.dump
@@ -327,10 +336,11 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             mkdir -p app/build/reports/androidTests
-            adb shell am instrument -w -r -e class pt.pocketalpha.BackendWorkflowTest,pt.pocketalpha.NativeUiTest,pt.pocketalpha.PublicWorkspaceAndroidTest -e origin https://localhost:18443 -e username android-e2e -e password disposable-android-e2e-password -e screenshotName ci pt.pocketalpha.android.test/androidx.test.runner.AndroidJUnitRunner | tee app/build/reports/androidTests/instrumentation.txt
-            grep -F 'OK (3 tests)' app/build/reports/androidTests/instrumentation.txt
+            adb shell am instrument -w -r -e class pt.pocketalpha.BackendWorkflowTest,pt.pocketalpha.NativeUiTest,pt.pocketalpha.PublicWorkspaceAndroidTest,pt.pocketalpha.InstitutionalUiAndroidTest -e origin https://localhost:18443 -e username android-e2e -e password disposable-android-e2e-password -e screenshotName ci pt.pocketalpha.android.test/androidx.test.runner.AndroidJUnitRunner | tee app/build/reports/androidTests/instrumentation.txt
+            grep -F 'OK (4 tests)' app/build/reports/androidTests/instrumentation.txt
             adb pull /sdcard/Android/data/pt.pocketalpha.android/files/screenshots/ci-dashboard.png app/build/reports/androidTests/ci-dashboard.png
             adb pull /sdcard/Android/data/pt.pocketalpha.android/files/screenshots/ci-overview.png app/build/reports/androidTests/ci-overview.png
+            adb pull /sdcard/Android/data/pt.pocketalpha.android/files/screenshots/institutional-native.png app/build/reports/androidTests/institutional-native.png
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -372,8 +382,8 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             mkdir -p app/build/reports/local-engine
-            adb shell am instrument -w -r -e class pt.pocketalpha.LocalStandaloneEngineTest,pt.pocketalpha.PortableLedgerAndroidTest,pt.pocketalpha.ResearchLedgerAndroidTest -e localPhase create pt.pocketalpha.android.test/androidx.test.runner.AndroidJUnitRunner | tee app/build/reports/local-engine/create.txt
-            grep -F 'OK (3 tests)' app/build/reports/local-engine/create.txt
+            adb shell am instrument -w -r -e class pt.pocketalpha.LocalStandaloneEngineTest,pt.pocketalpha.PortableLedgerAndroidTest,pt.pocketalpha.ResearchLedgerAndroidTest,pt.pocketalpha.InstitutionalResearchAndroidTest -e localPhase create pt.pocketalpha.android.test/androidx.test.runner.AndroidJUnitRunner | tee app/build/reports/local-engine/create.txt
+            grep -F 'OK (4 tests)' app/build/reports/local-engine/create.txt
             adb shell am force-stop pt.pocketalpha.android
             adb shell am instrument -w -r -e class pt.pocketalpha.LocalStandaloneEngineTest -e localPhase recover pt.pocketalpha.android.test/androidx.test.runner.AndroidJUnitRunner | tee app/build/reports/local-engine/recover.txt
             grep -F 'OK (1 test)' app/build/reports/local-engine/recover.txt
@@ -412,18 +422,18 @@ jobs:
           python -m pip install -r requirements.lock -r desktop/requirements.lock
           python -m pip install --no-deps -e .
       - name: Verify fifty-euro research PAPER and encrypted recovery
-        run: python -m pytest tests/test_desktop_paper.py tests/test_portable_intelligence.py -q
+        run: python -m pytest tests/test_desktop_paper.py tests/test_portable_intelligence.py tests/test_institutional_disclosures.py -q
       - name: Build native bundle and disk image
         run: python desktop/build_macos.py
       - name: Run packaged application without developer Python
         run: |
           env -u PYTHONPATH -u PYTHONHOME PATH=/usr/bin:/bin 'dist/macos/Pocket Alpha PAPER.app/Contents/MacOS/Pocket Alpha PAPER' --smoke
-          hdiutil verify dist/PocketAlpha-PAPER-0.2-*.dmg
+          hdiutil verify dist/PocketAlpha-Investment-0.3-*.dmg
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: macos-paper-build
           path: |
-            dist/PocketAlpha-PAPER-0.2-*.dmg
+            dist/PocketAlpha-Investment-0.3-*.dmg
             build/desktop-assets/build-info.json
           retention-days: 14

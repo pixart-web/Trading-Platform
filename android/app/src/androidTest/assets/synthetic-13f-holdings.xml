@@ -1,0 +1,22 @@
+<informationTable xmlns="urn:synthetic-sec-fixture">
+<infoTable>
+<nameOfIssuer>SYNTHETIC COMPANY A</nameOfIssuer>
+<titleOfClass>COM</titleOfClass>
+<cusip>000000001</cusip>
+<value>2000</value>
+<shrsOrPrnAmt>
+<sshPrnamt>20</sshPrnamt>
+<sshPrnamtType>SH</sshPrnamtType>
+</shrsOrPrnAmt>
+</infoTable>
+<infoTable>
+<nameOfIssuer>SYNTHETIC COMPANY B</nameOfIssuer>
+<titleOfClass>COM</titleOfClass>
+<cusip>000000002</cusip>
+<value>1000</value>
+<shrsOrPrnAmt>
+<sshPrnamt>10</sshPrnamt>
+<sshPrnamtType>SH</sshPrnamtType>
+</shrsOrPrnAmt>
+</infoTable>
+</informationTable>

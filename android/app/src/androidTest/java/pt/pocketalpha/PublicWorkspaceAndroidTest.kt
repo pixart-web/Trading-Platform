@@ -18,10 +18,10 @@ class PublicWorkspaceAndroidTest {
     @Test fun productionLaunchIsLocalWithoutServerCredentials() {
         compose.waitUntil(15000) { compose.onAllNodesWithText("Local workspace").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Local workspace").assertExists()
-        compose.onNodeWithText("Pocket Alpha Tablet — PAPER 0.2 Experimental").assertExists()
+        compose.onNodeWithText("PocketAlpha — Investment Preview 0.3").assertExists()
         val context = compose.activity
-        assertEquals("Pocket Alpha Tablet — PAPER 0.2 Experimental", context.applicationInfo.loadLabel(context.packageManager).toString())
-        assertEquals("0.2-paper", context.packageManager.getPackageInfo(context.packageName, 0).versionName)
+        assertEquals("PocketAlpha — Investment Preview 0.3", context.applicationInfo.loadLabel(context.packageManager).toString())
+        assertEquals("0.3-investment", context.packageManager.getPackageInfo(context.packageName, 0).versionName)
         compose.onNodeWithText("HTTPS server origin").assertDoesNotExist()
         compose.onNodeWithText("Private tablet storage · no Pocket Alpha server · real-money execution disabled").assertExists()
         if (InstrumentationRegistry.getArguments().getString("realProvider") == "true") {

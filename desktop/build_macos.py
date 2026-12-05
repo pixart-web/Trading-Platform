@@ -35,7 +35,7 @@ def main() -> None:
         dirty=bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)),
         code_tree_hash=current_code_hash(),
         environment_hash=current_environment_hash(),
-        version="0.2-paper",
+        version="0.3-investment",
         architecture=platform.machine(),
         minimum_macos=platform.mac_ver()[0],
     )
@@ -47,6 +47,10 @@ def main() -> None:
         "--noconfirm",
         "--clean",
         "--windowed",
+        "--icon",
+        str(ROOT / "brand/pocketalpha.icns"),
+        "--add-data",
+        str(ROOT / "brand/pocketalpha-symbol.png") + ":.",
         "--name",
         "Pocket Alpha PAPER",
         "--osx-bundle-identifier",
@@ -74,8 +78,8 @@ def main() -> None:
     with plist.open("rb") as stream:
         properties = plistlib.load(stream)
     properties.update(
-        CFBundleShortVersionString="0.2",
-        CFBundleVersion="3",
+        CFBundleShortVersionString="0.3",
+        CFBundleVersion="4",
         NSHighResolutionCapable=True,
         LSMinimumSystemVersion=platform.mac_ver()[0],
     )
@@ -93,13 +97,13 @@ def main() -> None:
         "hdiutil",
         "create",
         "-volname",
-        "Pocket Alpha PAPER 0.2",
+        "PocketAlpha Investment 0.3",
         "-srcfolder",
         str(stage),
         "-ov",
         "-format",
         "UDZO",
-        str(ROOT / f"dist/PocketAlpha-PAPER-0.2-{platform.machine()}.dmg"),
+        str(ROOT / f"dist/PocketAlpha-Investment-0.3-{platform.machine()}.dmg"),
     )
 
 

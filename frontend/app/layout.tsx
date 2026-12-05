@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { ApplicationShell } from "@/components/application-shell";
 import "./globals.css";
+import "./investment.css";
 
 export const metadata: Metadata = {
-  title: "Pocket Alpha | Market Intelligence",
-  description: "Market intelligence and quantitative research with verifiable evidence.",
+  title: "PocketAlpha | Investment Workspace",
+  description: "Portfolio management, asset research and institutional disclosures with verifiable evidence.",
+  icons: {icon: "/brand/pocketalpha-symbol.svg"},
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

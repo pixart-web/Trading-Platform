@@ -20,6 +20,7 @@ from pocket_alpha.contextual.api import router as context_router
 from pocket_alpha.database import build_engine
 from pocket_alpha.derivatives.api import router as derivatives_router
 from pocket_alpha.fundamentals.api import router as fundamentals_router
+from pocket_alpha.institutions.api import router as institutions_router
 from pocket_alpha.intelligence.zones.api import router as zone_router
 from pocket_alpha.live_control.api import router as live_control_router
 from pocket_alpha.market_data.api import router as market_router
@@ -74,6 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(context_router)
     app.include_router(derivatives_router)
     app.include_router(fundamentals_router)
+    app.include_router(institutions_router)
     app.include_router(analysis_router)
     app.include_router(zone_router)
     app.include_router(watchlist_router)

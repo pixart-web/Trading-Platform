@@ -18,6 +18,8 @@ services:
     cap_add: [NET_BIND_SERVICE]
 
   api:
+    volumes:
+      - institutional_data:/app/.private/institutions
     image: pocket-alpha-api:latest
     build: .
     restart: unless-stopped
@@ -123,6 +125,7 @@ secrets:
     file: ${PA_CONTROL_PROXY_TOKEN_SECRET_FILE:?set PA_CONTROL_PROXY_TOKEN_SECRET_FILE}
 
 volumes:
+  institutional_data: {}
   postgres_data: {}
   caddy_data: {}
   caddy_config: {}

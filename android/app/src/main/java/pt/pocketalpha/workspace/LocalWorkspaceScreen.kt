@@ -2,6 +2,7 @@ package pt.pocketalpha.workspace
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.horizontalScroll
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -86,20 +87,21 @@ import pt.pocketalpha.feature.*
     val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() >= 840.dp }
     Surface(Modifier.fillMaxSize(), color = Base, contentColor = MaterialTheme.colorScheme.onBackground) {
     Row(Modifier.fillMaxSize()) {
-        if (wide) Surface(Modifier.width(212.dp).fillMaxHeight(), color = Panel) { Column(Modifier.padding(16.dp)) {
-            Text("POCKET ALPHA", color = Accent, style = MaterialTheme.typography.titleMedium)
-            Text("LOCAL · PAPER ONLY", color = Muted, modifier = Modifier.padding(vertical = 20.dp))
-            listOf("Overview", "Analyze", "Paper Trading", "History", "Backup & Settings").forEach { item ->
-                NavigationDrawerItem(label = { Text(item) }, selected = page == item, onClick = { page = item })
+        if (wide) Surface(Modifier.width(212.dp).fillMaxHeight(), color = androidx.compose.ui.graphics.Color(0xFF142B40), contentColor=androidx.compose.ui.graphics.Color.White) { Column(Modifier.padding(16.dp)) {
+            PocketBrand()
+            Text("PRIVATE WORKSPACE · PAPER", color = androidx.compose.ui.graphics.Color(0xFFB4C7D5), modifier = Modifier.padding(vertical = 20.dp))
+            listOf("Overview", "Analyze", "Portfolio", "Institutions", "Paper Trading", "History", "Backup & Settings").forEach { item ->
+                NavigationDrawerItem(label = { Text(item) }, selected = page == item, onClick = { page = item }, colors=NavigationDrawerItemDefaults.colors(selectedContainerColor=androidx.compose.ui.graphics.Color(0xFF244357),unselectedContainerColor=androidx.compose.ui.graphics.Color.Transparent,selectedTextColor=androidx.compose.ui.graphics.Color.White,unselectedTextColor=androidx.compose.ui.graphics.Color(0xFFC5D1DB)))
             }
         } }
         LazyVerticalGrid(columns = GridCells.Adaptive(440.dp), modifier = Modifier.weight(1f).fillMaxHeight().testTag("local-workspace-grid"), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            item(span = { GridItemSpan(maxLineSpan) }) { Column { Text("Local workspace", style = MaterialTheme.typography.headlineMedium); Text(androidx.compose.ui.res.stringResource(pt.pocketalpha.R.string.app_name), color = Accent); Note("Private tablet storage · no Pocket Alpha server · real-money execution disabled") } }
-            if (!wide) item { Row { listOf("Overview", "Paper Trading", "Backup & Settings").forEach { title -> TextButton(onClick = { page = title }) { Text(title) } } } }
+            item(span = { GridItemSpan(maxLineSpan) }) { Column { Text(if(page == "Institutions") "Institutional investors" else if(page == "Portfolio") "Your investment portfolio" else "Investment workspace", style = MaterialTheme.typography.headlineMedium); Text("Local workspace", color=Muted); Text(androidx.compose.ui.res.stringResource(pt.pocketalpha.R.string.app_name), color = Accent); Note("Private tablet storage · no Pocket Alpha server · real-money execution disabled") } }
+            if (!wide) item(span = { GridItemSpan(maxLineSpan) }) { androidx.compose.foundation.rememberScrollState().let { scroll -> Row(Modifier.fillMaxWidth().then(Modifier.horizontalScroll(scroll))) { listOf("Overview", "Analyze", "Portfolio", "Institutions", "Paper Trading", "History", "Backup & Settings").forEach { title -> TextButton(onClick = { page = title }) { Text(title) } } } } }
             if (busy || networkBusy) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (lockedAccounts > 0) item { Note("$lockedAccounts experiments cannot be decrypted. They were preserved; restore a portable backup as a new experiment.", true) }
             error?.let { item { Note(it, true) } }
-            item(span = { GridItemSpan(maxLineSpan) }) { PocketCard("Public market · $selected") {
+            if (page == "Institutions") item(span = { GridItemSpan(maxLineSpan) }) { InstitutionalWorkspace() }
+            if (page != "Institutions") item(span = { GridItemSpan(maxLineSpan) }) { PocketCard("Public market · $selected") {
                 Text(if (connected) "Provider response verified" else "Disconnected / cached observations only", color = if(connected) Accent else Amber)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     markets.filter { it.id in setOf("BTC-EUR", "ETH-EUR", selected) }.forEach { market -> OutlinedButton(onClick = { vm.select(market.id) }, enabled = !busy && !networkBusy && !session.active) { Text(market.id) } }
@@ -120,7 +122,7 @@ import pt.pocketalpha.feature.*
                         val result = remember(candles,kind) { runCatching { LocalIndicators.calculate(historyValues,20,kind,Instant.now().toString()).lastOrNull() }.getOrNull() }
                         Text("$kind 20 · ${result?.value?.let { pt.pocketalpha.core.axisPriceLabel(it) } ?: result?.reason ?: "Unavailable"}")
                     }
-                    Note("Technical policy: decimal50 HALF_EVEN. Experimental shared-Python forecasts and trend decisions appear in the PAPER journal. Pocket Score and the full directional catalogue are not integrated.")
+                    Note("SMA/EMA use recorded H1 closes. Experimental forecasts and explained trend decisions appear in the PAPER journal; model probabilities remain uncalibrated.")
                 } }
                 item { PocketCard("Latest recorded PAPER forecast") {
                     val latest = remember(research) { research.asReversed().mapNotNull { (_,text) ->
@@ -139,6 +141,11 @@ import pt.pocketalpha.feature.*
                     Note("Forecasts are generated before their outcomes. Probabilities are Gaussian model assumptions, explicitly uncalibrated. No validated profitability or live authorization is claimed.")
                 } }
             }
+            if (page == "Portfolio") item(span = { GridItemSpan(maxLineSpan) }) { PocketCard("Portfolio overview · isolated PAPER experiments") {
+                Note("Virtual EUR only. Each experiment has its own capital and policy; accounts are not combined or converted.")
+                accounts.forEach { info -> TextButton(onClick = { vm.open(info.id) },enabled=!busy && !session.active) { Text("${info.market} · ${info.id.take(8)}") } }
+                account?.let { current -> Text("Cash ${current.book.cash} EUR",style=MaterialTheme.typography.headlineSmall);Text("Position ${current.book.quantity} · cost basis ${current.book.basis} EUR");Note("Realized P&L ${current.book.realized} EUR · fees ${current.book.fees} EUR");candles.lastOrNull()?.let { last -> if(accounts.any { it.id==current.id && it.market==selected }) {val info=accounts.first { it.id==current.id };val marked=FinancialKernel(info.policy).valuation(current.book,last.close);Text("Marked equity ${marked.equity} EUR");Note("Unrealized ${marked.unrealized} EUR · observed ${last.close_time}") } } } ?: Note("Create a virtual experiment in Paper Trading to begin.")
+            } }
             if (page == "Paper Trading" || page == "Overview") {
                 item { PocketCard("Experimental PAPER Autopilot · virtual money only") {
                     Text("${session.decision} · ${session.detail}")

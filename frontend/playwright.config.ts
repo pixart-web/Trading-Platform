@@ -11,17 +11,21 @@ const sessionFile = join(secrets, "session-secret");
 writeFileSync(pinFile, createHash("sha256").update("908172").digest("hex"), { mode: 0o600 });
 writeFileSync(sessionFile, randomBytes(48).toString("hex"), { mode: 0o600 });
 
+const testPort = process.env.PA_TEST_PORT ?? "3000";
+if (!/^[0-9]{4,5}$/.test(testPort)) throw new Error("Invalid test port");
+const testURL = `http://localhost:${testPort}`;
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   retries: 0,
-  use: { baseURL: "http://localhost:3000", trace: "retain-on-failure" },
+  use: { baseURL: testURL, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: {
     ...devices["Desktop Chrome"], channel: process.env.PA_TEST_BROWSER_CHANNEL,
   } }],
   webServer: {
-    command: "node node_modules/next/dist/bin/next start --hostname 127.0.0.1",
-    url: "http://localhost:3000",
+    command: `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port ${testPort}`,
+    url: testURL,
     reuseExistingServer: process.env.PA_REUSE_SERVER === "1",
     env: {
       PA_OPERATOR_ID: "operator",
